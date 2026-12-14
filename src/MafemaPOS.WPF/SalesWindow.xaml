@@ -95,6 +95,43 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!--  Estilo toggle buttons oscuros genéricos  -->
+        <Style x:Key="DarkToggleButtonStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="{StaticResource SurfaceButtonBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border
+                            x:Name="BorderRoot"
+                            Padding="{TemplateBinding Padding}"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BorderRoot" Property="Background" Value="{StaticResource SurfaceButtonHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="BorderRoot" Property="Background" Value="{StaticResource SurfaceButtonHoverBrush}" />
+                                <Setter TargetName="BorderRoot" Property="BorderBrush" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <!--  Estilo botón rojo destructivo / vaciar  -->
         <Style
@@ -654,8 +691,59 @@
                         BorderBrush="{StaticResource BorderSubtleBrush}"
                         BorderThickness="0,0,0,1">
                         <Grid>
-                            <TextBox
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!--  Buscar por nombre y código  -->
+                            <ToggleButton
+                                Grid.Column="0"
+                                Width="42"
                                 Height="36"
+                                Margin="0,0,5,0"
+                                Command="{Binding SearchAllCommand}"
+                                Content="*"
+                                FontSize="20"
+                                FontWeight="Bold"
+                                IsChecked="{Binding IsAllSearchMode, Mode=OneWay}"
+                                Style="{StaticResource DarkToggleButtonStyle}"
+                                ToolTip="Buscar por nombre y código de barras" />
+
+                            <!--  Buscar por nombre  -->
+                            <ToggleButton
+                                Grid.Column="1"
+                                Width="48"
+                                Height="36"
+                                Margin="0,0,5,0"
+                                Command="{Binding SearchByNameCommand}"
+                                Content="ABC"
+                                FontSize="12"
+                                FontWeight="Bold"
+                                IsChecked="{Binding IsNameSearchMode, Mode=OneWay}"
+                                Style="{StaticResource DarkToggleButtonStyle}"
+                                ToolTip="Buscar solamente por nombre" />
+
+                            <!--  Buscar por código de barras  -->
+                            <ToggleButton
+                                Grid.Column="2"
+                                Width="48"
+                                Height="36"
+                                Margin="0,0,8,0"
+                                Command="{Binding SearchByBarcodeCommand}"
+                                Content="▥"
+                                FontSize="20"
+                                IsChecked="{Binding IsBarcodeSearchMode, Mode=OneWay}"
+                                Style="{StaticResource DarkToggleButtonStyle}"
+                                ToolTip="Buscar solamente por código de barras" />
+
+                            <!--  Texto de búsqueda  -->
+                            <TextBox
+                                Grid.Column="3"
+                                Height="36"
+                                VerticalContentAlignment="Center"
                                 FontSize="13"
                                 Style="{StaticResource DarkTextBoxStyle}"
                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />

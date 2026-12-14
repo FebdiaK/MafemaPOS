@@ -5,7 +5,8 @@ public interface IProductService
     Task<IReadOnlyList<ProductDto>> GetAllAsync(
         string? searchTerm = null,
         bool includeInactive = false,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        ProductSearchMode searchMode = ProductSearchMode.All);
 
     Task CreateAsync(
         ProductFormDto product,

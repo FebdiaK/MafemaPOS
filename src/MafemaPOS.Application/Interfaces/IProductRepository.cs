@@ -1,4 +1,5 @@
-﻿using MafemaPOS.Domain.Entities;
+﻿using MafemaPOS.Application.Products;
+using MafemaPOS.Domain.Entities;
 
 namespace MafemaPOS.Application.Interfaces;
 
@@ -7,7 +8,8 @@ public interface IProductRepository
     Task<IReadOnlyList<Product>> GetAllAsync(
         string? searchTerm,
         bool includeInactive,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken = default,
+        ProductSearchMode searchMode = ProductSearchMode.All);
 
     Task<Product?> GetByIdAsync(
         int id,

@@ -1,4 +1,5 @@
 ﻿using MafemaPOS.Application.Interfaces;
+using MafemaPOS.Application.Products;
 using MafemaPOS.Domain.Entities;
 using MafemaPOS.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,8 @@ public class ProductRepository : IProductRepository
     public async Task<IReadOnlyList<Product>> GetAllAsync(
         string? searchTerm,
         bool includeInactive,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        ProductSearchMode searchMode = ProductSearchMode.All)
     {
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
@@ -36,7 +38,6 @@ public class ProductRepository : IProductRepository
         {
             string term = searchTerm.Trim();
 
-            // Escapa caracteres especiales de LIKE.
             string escapedTerm = term
                 .Replace("\\", "\\\\")
                 .Replace("%", "\\%")
@@ -44,10 +45,23 @@ public class ProductRepository : IProductRepository
 
             string pattern = $"%{escapedTerm}%";
 
-            query = query.Where(p =>
-                EF.Functions.Like(p.Name, pattern, "\\") ||
-                (p.Barcode != null &&
-                 EF.Functions.Like(p.Barcode, pattern, "\\")));
+            query = searchMode switch
+            {
+                ProductSearchMode.Name =>
+                    query.Where(p =>
+                        EF.Functions.Like(p.Name, pattern, "\\")),
+
+                ProductSearchMode.Barcode =>
+                    query.Where(p =>
+                        p.Barcode != null &&
+                        EF.Functions.Like(p.Barcode, pattern, "\\")),
+
+                _ =>
+                    query.Where(p =>
+                        EF.Functions.Like(p.Name, pattern, "\\") ||
+                        (p.Barcode != null &&
+                         EF.Functions.Like(p.Barcode, pattern, "\\")))
+            };
         }
 
         return await query

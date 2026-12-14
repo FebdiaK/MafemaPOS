@@ -19,12 +19,14 @@ public class ProductService : IProductService
     public async Task<IReadOnlyList<ProductDto>> GetAllAsync(
         string? searchTerm = null,
         bool includeInactive = false,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        ProductSearchMode searchMode = ProductSearchMode.All)
     {
         var products = await _productRepository.GetAllAsync(
             searchTerm,
             includeInactive,
-            cancellationToken);
+            cancellationToken,
+            searchMode);
 
         return products.Select(p => new ProductDto
         {

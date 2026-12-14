@@ -5,6 +5,7 @@ using MafemaPOS.Application.Products;
 using MafemaPOS.Application.Sales;
 using MafemaPOS.Domain.Enums;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 
@@ -12,14 +13,27 @@ namespace MafemaPOS.WPF.ViewModels;
 
 public partial class SalesViewModel : ObservableObject
 {
+    // ==================================================
+    // DEPENDENCIAS Y CAMPOS PRIVADOS
+    // ==================================================
+
     private readonly IProductService _productService;
     private readonly ISaleService _saleService;
+
     private CancellationTokenSource? _searchCancellationTokenSource;
     private int _productSearchVersion;
+
+    // ==================================================
+    // COLECCIONES
+    // ==================================================
 
     public ObservableCollection<ProductDto> Products { get; } = new();
 
     public ObservableCollection<SaleCartItemViewModel> Cart { get; } = new();
+
+    // ==================================================
+    // PROPIEDADES OBSERVABLES
+    // ==================================================
 
     [ObservableProperty]
     private string searchText = string.Empty;
@@ -39,6 +53,22 @@ public partial class SalesViewModel : ObservableObject
     [ObservableProperty]
     private bool isBusy;
 
+    [ObservableProperty]
+    private ProductSearchMode searchMode = ProductSearchMode.All;
+
+    // ==================================================
+    // PROPIEDADES CALCULADAS
+    // ==================================================
+
+    public bool IsAllSearchMode =>
+        SearchMode == ProductSearchMode.All;
+
+    public bool IsNameSearchMode =>
+        SearchMode == ProductSearchMode.Name;
+
+    public bool IsBarcodeSearchMode =>
+        SearchMode == ProductSearchMode.Barcode;
+
     public decimal SaleTotal =>
         Cart.Sum(item => item.Subtotal);
 
@@ -50,6 +80,10 @@ public partial class SalesViewModel : ObservableObject
     public decimal RemainingAmount =>
         SaleTotal - PaymentTotal;
 
+    // ==================================================
+    // CONSTRUCTOR
+    // ==================================================
+
     public SalesViewModel(
         IProductService productService,
         ISaleService saleService)
@@ -60,9 +94,22 @@ public partial class SalesViewModel : ObservableObject
         Cart.CollectionChanged += OnCartCollectionChanged;
     }
 
+    // ==================================================
+    // BÚSQUEDA DE PRODUCTOS
+    // ==================================================
+
     partial void OnSearchTextChanged(string value)
     {
         _ = SearchProductsWithDebounceAsync(value);
+    }
+
+    partial void OnSearchModeChanged(ProductSearchMode value)
+    {
+        OnPropertyChanged(nameof(IsAllSearchMode));
+        OnPropertyChanged(nameof(IsNameSearchMode));
+        OnPropertyChanged(nameof(IsBarcodeSearchMode));
+
+        _ = SearchProductsWithDebounceAsync(SearchText);
     }
 
     private async Task SearchProductsWithDebounceAsync(string searchText)
@@ -83,7 +130,8 @@ public partial class SalesViewModel : ObservableObject
 
             var products = await _productService.GetAllAsync(
                 searchText,
-                includeInactive: false);
+                includeInactive: false,
+                searchMode: SearchMode);
 
             // Descarta resultados de búsquedas anteriores.
             if (cancellationTokenSource.IsCancellationRequested ||
@@ -105,7 +153,7 @@ public partial class SalesViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            // Es normal: significa que el usuario siguió escribiendo.
+            // Es normal: el usuario siguió escribiendo.
         }
         catch (Exception ex)
         {
@@ -128,9 +176,36 @@ public partial class SalesViewModel : ObservableObject
         }
     }
 
-    // --------------------------------------------------
-    // PRODUCTOS
-    // --------------------------------------------------
+    private void ChangeSearchMode(ProductSearchMode mode)
+    {
+        if (SearchMode == mode)
+        {
+            OnPropertyChanged(nameof(IsAllSearchMode));
+            OnPropertyChanged(nameof(IsNameSearchMode));
+            OnPropertyChanged(nameof(IsBarcodeSearchMode));
+            return;
+        }
+
+        SearchMode = mode;
+    }
+
+    [RelayCommand]
+    private void SearchAll()
+    {
+        ChangeSearchMode(ProductSearchMode.All);
+    }
+
+    [RelayCommand]
+    private void SearchByName()
+    {
+        ChangeSearchMode(ProductSearchMode.Name);
+    }
+
+    [RelayCommand]
+    private void SearchByBarcode()
+    {
+        ChangeSearchMode(ProductSearchMode.Barcode);
+    }
 
     [RelayCommand]
     public async Task LoadProductsAsync()
@@ -148,7 +223,8 @@ public partial class SalesViewModel : ObservableObject
 
             var products = await _productService.GetAllAsync(
                 SearchText,
-                includeInactive: false);
+                includeInactive: false,
+                searchMode: SearchMode);
 
             // Evita que una consulta anterior sobrescriba resultados nuevos.
             if (requestVersion != _productSearchVersion)
@@ -178,6 +254,10 @@ public partial class SalesViewModel : ObservableObject
             IsBusy = false;
         }
     }
+
+    // ==================================================
+    // GESTIÓN DEL CARRITO
+    // ==================================================
 
     [RelayCommand]
     private void AddProduct(ProductDto? product)
@@ -219,7 +299,6 @@ public partial class SalesViewModel : ObservableObject
         OnPropertyChanged(nameof(RemainingAmount));
     }
 
-
     [RelayCommand]
     private void RemoveCartItem(SaleCartItemViewModel item)
     {
@@ -255,9 +334,9 @@ public partial class SalesViewModel : ObservableObject
         OnPropertyChanged(nameof(RemainingAmount));
     }
 
-    // --------------------------------------------------
-    // PAGOS
-    // --------------------------------------------------
+    // ==================================================
+    // GESTIÓN DE PAGOS
+    // ==================================================
 
     private decimal GetPaymentAmount(string value)
     {
@@ -278,29 +357,14 @@ public partial class SalesViewModel : ObservableObject
     {
         payments = new List<SalePaymentFormDto>();
 
-        if (!TryAddPayment(
-            CashAmountText,
-            PaymentMethod.Cash,
-            payments))
-        {
+        if (!TryAddPayment(CashAmountText, PaymentMethod.Cash, payments))
             return false;
-        }
 
-        if (!TryAddPayment(
-            TransferAmountText,
-            PaymentMethod.Transfer,
-            payments))
-        {
+        if (!TryAddPayment(TransferAmountText, PaymentMethod.Transfer, payments))
             return false;
-        }
 
-        if (!TryAddPayment(
-            OtherAmountText,
-            PaymentMethod.Other,
-            payments))
-        {
+        if (!TryAddPayment(OtherAmountText, PaymentMethod.Other, payments))
             return false;
-        }
 
         return payments.Count > 0;
     }
@@ -350,9 +414,9 @@ public partial class SalesViewModel : ObservableObject
         return true;
     }
 
-    // --------------------------------------------------
-    // REGISTRAR VENTA
-    // --------------------------------------------------
+    // ==================================================
+    // REGISTRO DE VENTAS
+    // ==================================================
 
     [RelayCommand]
     private async Task RegisterSaleAsync()
@@ -450,13 +514,13 @@ public partial class SalesViewModel : ObservableObject
         }
     }
 
-    // --------------------------------------------------
+    // ==================================================
     // ACTUALIZACIÓN DE PROPIEDADES
-    // --------------------------------------------------
+    // ==================================================
 
     private void OnCartCollectionChanged(
         object? sender,
-        System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+        NotifyCollectionChangedEventArgs e)
     {
         OnPropertyChanged(nameof(SaleTotal));
         OnPropertyChanged(nameof(RemainingAmount));
