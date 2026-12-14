@@ -20,9 +20,6 @@ public partial class SalesViewModel : ObservableObject
     public ObservableCollection<SaleCartItemViewModel> Cart { get; } = new();
 
     [ObservableProperty]
-    private ProductDto? selectedProduct;
-
-    [ObservableProperty]
     private string searchText = string.Empty;
 
     [ObservableProperty]
@@ -104,31 +101,25 @@ public partial class SalesViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AddSelectedProduct()
+    private void AddProduct(ProductDto? product)
     {
-        if (SelectedProduct == null)
-        {
-            FeedbackMessage = "Seleccioná un producto.";
+        if (product == null)
             return;
-        }
 
-        if (SelectedProduct.Stock <= 0)
+        if (product.Stock <= 0)
         {
-            FeedbackMessage =
-                "El producto no tiene stock disponible.";
+            FeedbackMessage = "El producto no tiene stock disponible.";
             return;
         }
 
         var existingItem = Cart.FirstOrDefault(
-            item => item.ProductId == SelectedProduct.Id);
+            item => item.ProductId == product.Id);
 
         if (existingItem != null)
         {
-            if (existingItem.Quantity + 1 >
-                existingItem.AvailableStock)
+            if (existingItem.Quantity + 1 > existingItem.AvailableStock)
             {
-                FeedbackMessage =
-                    "No hay suficiente stock disponible.";
+                FeedbackMessage = "No hay suficiente stock disponible.";
                 return;
             }
 
@@ -136,7 +127,7 @@ public partial class SalesViewModel : ObservableObject
         }
         else
         {
-            var item = new SaleCartItemViewModel(SelectedProduct);
+            var item = new SaleCartItemViewModel(product);
 
             item.PropertyChanged += OnCartItemPropertyChanged;
 
@@ -144,9 +135,11 @@ public partial class SalesViewModel : ObservableObject
         }
 
         FeedbackMessage = string.Empty;
+
         OnPropertyChanged(nameof(SaleTotal));
         OnPropertyChanged(nameof(RemainingAmount));
     }
+
 
     [RelayCommand]
     private void RemoveCartItem(SaleCartItemViewModel item)

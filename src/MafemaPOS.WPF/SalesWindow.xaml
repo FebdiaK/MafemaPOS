@@ -684,8 +684,7 @@
                         BorderThickness="0"
                         ItemContainerStyle="{StaticResource ProductTileStyle}"
                         ItemsSource="{Binding Products}"
-                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                        SelectedItem="{Binding SelectedProduct}">
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel Orientation="Horizontal" />
@@ -693,37 +692,80 @@
                         </ListBox.ItemsPanel>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
+                                <Button
+                                    Padding="10"
+                                    HorizontalContentAlignment="Stretch"
+                                    VerticalContentAlignment="Stretch"
+                                    Background="#2E3136"
+                                    BorderBrush="#43474E"
+                                    BorderThickness="1"
+                                    Command="{Binding DataContext.AddProductCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                    CommandParameter="{Binding}"
+                                    Cursor="Hand">
 
-                                    <StackPanel Grid.Row="0" VerticalAlignment="Center">
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            FontSize="14"
-                                            FontWeight="SemiBold"
-                                            Foreground="White"
-                                            Text="{Binding Name}"
-                                            TextAlignment="Center"
-                                            TextWrapping="Wrap" />
-                                        <TextBlock
-                                            Margin="0,4,0,0"
-                                            HorizontalAlignment="Center"
-                                            FontSize="11"
-                                            Foreground="{StaticResource TextMutedBrush}"
-                                            Text="{Binding Stock, StringFormat=Stock: {0}}" />
-                                    </StackPanel>
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border
+                                                x:Name="TileBorder"
+                                                Padding="{TemplateBinding Padding}"
+                                                Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="2">
 
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        HorizontalAlignment="Center"
-                                        FontSize="13"
-                                        FontWeight="Bold"
-                                        Foreground="#93C5FD"
-                                        Text="{Binding SalePrice, StringFormat={}{0:C2}}" />
-                                </Grid>
+                                                <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                                            </Border>
+
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="TileBorder" Property="Background" Value="#383C42" />
+                                                    <Setter TargetName="TileBorder" Property="BorderBrush" Value="#0288D1" />
+                                                </Trigger>
+
+                                                <Trigger Property="IsPressed" Value="True">
+                                                    <Setter TargetName="TileBorder" Property="Background" Value="#1E3A5F" />
+                                                </Trigger>
+
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter Property="Opacity" Value="0.45" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Grid.Row="0" VerticalAlignment="Center">
+                                            <TextBlock
+                                                HorizontalAlignment="Center"
+                                                FontSize="14"
+                                                FontWeight="SemiBold"
+                                                Foreground="White"
+                                                Text="{Binding Name}"
+                                                TextAlignment="Center"
+                                                TextWrapping="Wrap" />
+
+                                            <TextBlock
+                                                Margin="0,4,0,0"
+                                                HorizontalAlignment="Center"
+                                                FontSize="11"
+                                                Foreground="#9CA3AF"
+                                                Text="{Binding Stock, StringFormat=Stock: {0}}" />
+                                        </StackPanel>
+
+                                        <TextBlock
+                                            Grid.Row="1"
+                                            HorizontalAlignment="Center"
+                                            FontSize="13"
+                                            FontWeight="Bold"
+                                            Foreground="#93C5FD"
+                                            Text="{Binding SalePrice, StringFormat={}{0:C2}}" />
+                                    </Grid>
+                                </Button>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
@@ -737,18 +779,11 @@
                         BorderThickness="0,1,0,0">
                         <DockPanel LastChildFill="False">
                             <TextBlock
+                                HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
-                                DockPanel.Dock="Left"
                                 FontSize="12"
                                 Foreground="{StaticResource TextMutedBrush}"
-                                Text="Seleccioná un producto y presioná Agregar" />
-
-                            <Button
-                                Padding="16,7"
-                                Command="{Binding AddSelectedProductCommand}"
-                                Content="+ Agregar producto seleccionado"
-                                DockPanel.Dock="Right"
-                                Style="{StaticResource DarkButtonStyle}" />
+                                Text="Hacé clic en un producto para agregarlo al ticket" />
                         </DockPanel>
                     </Border>
                 </Grid>
