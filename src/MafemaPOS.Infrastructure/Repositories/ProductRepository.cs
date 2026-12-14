@@ -36,9 +36,18 @@ public class ProductRepository : IProductRepository
         {
             string term = searchTerm.Trim();
 
+            // Escapa caracteres especiales de LIKE.
+            string escapedTerm = term
+                .Replace("\\", "\\\\")
+                .Replace("%", "\\%")
+                .Replace("_", "\\_");
+
+            string pattern = $"%{escapedTerm}%";
+
             query = query.Where(p =>
-                p.Name.Contains(term) ||
-                (p.Barcode != null && p.Barcode.Contains(term)));
+                EF.Functions.Like(p.Name, pattern, "\\") ||
+                (p.Barcode != null &&
+                 EF.Functions.Like(p.Barcode, pattern, "\\")));
         }
 
         return await query
