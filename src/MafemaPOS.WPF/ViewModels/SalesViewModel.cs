@@ -1,0 +1,421 @@
+﻿
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MafemaPOS.Application.Products;
+using MafemaPOS.Application.Sales;
+using MafemaPOS.Domain.Enums;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+
+namespace MafemaPOS.WPF.ViewModels;
+
+public partial class SalesViewModel : ObservableObject
+{
+    private readonly IProductService _productService;
+    private readonly ISaleService _saleService;
+
+    public ObservableCollection<ProductDto> Products { get; } = new();
+
+    public ObservableCollection<SaleCartItemViewModel> Cart { get; } = new();
+
+    [ObservableProperty]
+    private ProductDto? selectedProduct;
+
+    [ObservableProperty]
+    private string searchText = string.Empty;
+
+    [ObservableProperty]
+    private string cashAmountText = "0";
+
+    [ObservableProperty]
+    private string transferAmountText = "0";
+
+    [ObservableProperty]
+    private string otherAmountText = "0";
+
+    [ObservableProperty]
+    private string feedbackMessage = string.Empty;
+
+    [ObservableProperty]
+    private bool isBusy;
+
+    public decimal SaleTotal =>
+        Cart.Sum(item => item.Subtotal);
+
+    public decimal PaymentTotal =>
+        GetPaymentAmount(CashAmountText)
+        + GetPaymentAmount(TransferAmountText)
+        + GetPaymentAmount(OtherAmountText);
+
+    public decimal RemainingAmount =>
+        SaleTotal - PaymentTotal;
+
+    public SalesViewModel(
+        IProductService productService,
+        ISaleService saleService)
+    {
+        _productService = productService;
+        _saleService = saleService;
+
+        Cart.CollectionChanged += OnCartCollectionChanged;
+    }
+
+    // --------------------------------------------------
+    // PRODUCTOS
+    // --------------------------------------------------
+
+    [RelayCommand]
+    public async Task LoadProductsAsync()
+    {
+        try
+        {
+            IsBusy = true;
+
+            var products = await _productService.GetAllAsync(
+                SearchText,
+                includeInactive: false);
+
+            Products.Clear();
+
+            foreach (var product in products)
+            {
+                Products.Add(product);
+            }
+
+            if (Products.Count == 0)
+            {
+                FeedbackMessage = "No se encontraron productos.";
+            }
+            else
+            {
+                FeedbackMessage = string.Empty;
+            }
+        }
+        catch (Exception ex)
+        {
+            FeedbackMessage =
+                $"Error al cargar los productos: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void AddSelectedProduct()
+    {
+        if (SelectedProduct == null)
+        {
+            FeedbackMessage = "Seleccioná un producto.";
+            return;
+        }
+
+        if (SelectedProduct.Stock <= 0)
+        {
+            FeedbackMessage =
+                "El producto no tiene stock disponible.";
+            return;
+        }
+
+        var existingItem = Cart.FirstOrDefault(
+            item => item.ProductId == SelectedProduct.Id);
+
+        if (existingItem != null)
+        {
+            if (existingItem.Quantity + 1 >
+                existingItem.AvailableStock)
+            {
+                FeedbackMessage =
+                    "No hay suficiente stock disponible.";
+                return;
+            }
+
+            existingItem.Quantity++;
+        }
+        else
+        {
+            var item = new SaleCartItemViewModel(SelectedProduct);
+
+            item.PropertyChanged += OnCartItemPropertyChanged;
+
+            Cart.Add(item);
+        }
+
+        FeedbackMessage = string.Empty;
+        OnPropertyChanged(nameof(SaleTotal));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+
+    [RelayCommand]
+    private void RemoveCartItem(SaleCartItemViewModel item)
+    {
+        if (item == null)
+            return;
+
+        item.PropertyChanged -= OnCartItemPropertyChanged;
+
+        Cart.Remove(item);
+
+        OnPropertyChanged(nameof(SaleTotal));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+
+    [RelayCommand]
+    private void ClearCart()
+    {
+        foreach (var item in Cart)
+        {
+            item.PropertyChanged -= OnCartItemPropertyChanged;
+        }
+
+        Cart.Clear();
+
+        CashAmountText = "0";
+        TransferAmountText = "0";
+        OtherAmountText = "0";
+
+        FeedbackMessage = string.Empty;
+
+        OnPropertyChanged(nameof(SaleTotal));
+        OnPropertyChanged(nameof(PaymentTotal));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+
+    // --------------------------------------------------
+    // PAGOS
+    // --------------------------------------------------
+
+    private decimal GetPaymentAmount(string value)
+    {
+        if (decimal.TryParse(
+            value,
+            NumberStyles.Number,
+            CultureInfo.CurrentCulture,
+            out decimal amount))
+        {
+            return amount;
+        }
+
+        return 0;
+    }
+
+    private bool TryBuildPayments(
+        out List<SalePaymentFormDto> payments)
+    {
+        payments = new List<SalePaymentFormDto>();
+
+        if (!TryAddPayment(
+            CashAmountText,
+            PaymentMethod.Cash,
+            payments))
+        {
+            return false;
+        }
+
+        if (!TryAddPayment(
+            TransferAmountText,
+            PaymentMethod.Transfer,
+            payments))
+        {
+            return false;
+        }
+
+        if (!TryAddPayment(
+            OtherAmountText,
+            PaymentMethod.Other,
+            payments))
+        {
+            return false;
+        }
+
+        return payments.Count > 0;
+    }
+
+    private bool TryAddPayment(
+        string value,
+        PaymentMethod method,
+        List<SalePaymentFormDto> payments)
+    {
+        if (!decimal.TryParse(
+            value,
+            NumberStyles.Number,
+            CultureInfo.CurrentCulture,
+            out decimal amount))
+        {
+            FeedbackMessage =
+                "Ingresá importes válidos para los medios de pago.";
+
+            return false;
+        }
+
+        if (amount < 0)
+        {
+            FeedbackMessage =
+                "Los importes no pueden ser negativos.";
+
+            return false;
+        }
+
+        if (amount != decimal.Round(amount, 2))
+        {
+            FeedbackMessage =
+                "Los importes admiten hasta dos decimales.";
+
+            return false;
+        }
+
+        if (amount > 0)
+        {
+            payments.Add(new SalePaymentFormDto
+            {
+                Method = method,
+                Amount = amount
+            });
+        }
+
+        return true;
+    }
+
+    // --------------------------------------------------
+    // REGISTRAR VENTA
+    // --------------------------------------------------
+
+    [RelayCommand]
+    private async Task RegisterSaleAsync()
+    {
+        if (Cart.Count == 0)
+        {
+            FeedbackMessage =
+                "Agregá al menos un producto al carrito.";
+
+            return;
+        }
+
+        foreach (var item in Cart)
+        {
+            if (item.Quantity <= 0)
+            {
+                FeedbackMessage =
+                    $"La cantidad de '{item.ProductName}' debe ser mayor a cero.";
+
+                return;
+            }
+
+            if (item.Quantity > item.AvailableStock)
+            {
+                FeedbackMessage =
+                    $"Stock insuficiente para '{item.ProductName}'.";
+
+                return;
+            }
+
+            if (item.Quantity != decimal.Round(item.Quantity, 3))
+            {
+                FeedbackMessage =
+                    "Las cantidades admiten hasta tres decimales.";
+
+                return;
+            }
+        }
+
+        if (!TryBuildPayments(out var payments))
+            return;
+
+        if (payments.Sum(p => p.Amount) != SaleTotal)
+        {
+            FeedbackMessage =
+                $"El importe de los pagos debe coincidir con el total. " +
+                $"Pendiente: {RemainingAmount:C}.";
+
+            return;
+        }
+
+        try
+        {
+            IsBusy = true;
+
+            var form = new SaleFormDto
+            {
+                Details = Cart.Select(item =>
+                    new SaleDetailFormDto
+                    {
+                        ProductId = item.ProductId,
+                        Quantity = item.Quantity
+                    }).ToList(),
+
+                Payments = payments
+            };
+
+            var result = await _saleService.RegisterAsync(form);
+
+            if (!result.Succeeded)
+            {
+                FeedbackMessage = result.ErrorMessage
+                    ?? "No se pudo registrar la venta.";
+
+                return;
+            }
+
+            int saleId = result.SaleId!.Value;
+
+            ClearCart();
+
+            FeedbackMessage =
+                $"Venta #{saleId} registrada correctamente.";
+
+            await LoadProductsAsync();
+        }
+        catch (Exception ex)
+        {
+            FeedbackMessage =
+                $"Error al registrar la venta: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    // --------------------------------------------------
+    // ACTUALIZACIÓN DE PROPIEDADES
+    // --------------------------------------------------
+
+    private void OnCartCollectionChanged(
+        object? sender,
+        System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(SaleTotal));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+
+    private void OnCartItemPropertyChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SaleCartItemViewModel.Quantity))
+        {
+            OnPropertyChanged(nameof(SaleTotal));
+            OnPropertyChanged(nameof(RemainingAmount));
+        }
+    }
+
+    partial void OnCashAmountTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(PaymentTotal));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+
+    partial void OnTransferAmountTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(PaymentTotal));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+
+    partial void OnOtherAmountTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(PaymentTotal));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+}

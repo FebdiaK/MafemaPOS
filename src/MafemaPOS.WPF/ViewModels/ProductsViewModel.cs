@@ -1,0 +1,309 @@
+﻿
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using MafemaPOS.Application.Categories;
+using MafemaPOS.Application.Products;
+using MafemaPOS.WPF.Services;
+using System.Collections.ObjectModel;
+using System.Globalization;
+
+namespace MafemaPOS.WPF.ViewModels;
+
+public partial class ProductsViewModel : ObservableObject
+{
+    private readonly IProductService _productService;
+    private readonly IConfirmationService _confirmationService;
+    private readonly ICategoryService _categoryService;
+
+    public ObservableCollection<CategoryDto> Categories { get; } = new();
+
+    public ObservableCollection<ProductDto> Products { get; } = new();
+
+    [ObservableProperty]
+    private string searchText = string.Empty;
+
+    [ObservableProperty]
+    private string name = string.Empty;
+
+    [ObservableProperty]
+    private string barcode = string.Empty;
+
+    [ObservableProperty]
+    private string costPriceText = "0";
+
+    [ObservableProperty]
+    private string salePriceText = "0";
+
+    [ObservableProperty]
+    private string stockText = "0";
+
+    [ObservableProperty]
+    private string minimumStockText = "0";
+
+    [ObservableProperty]
+    private int? editingProductId;
+
+    [ObservableProperty]
+    private string formTitle = "Nuevo producto";
+
+    [ObservableProperty]
+    private string feedbackMessage = string.Empty;
+
+    [ObservableProperty]
+    private int? selectedCategoryId;
+
+    [ObservableProperty]
+    private bool isEditing;
+
+    public bool IsCreating => !IsEditing;
+
+    partial void OnIsEditingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsCreating));
+    }
+
+    public ProductsViewModel(
+        IProductService productService,
+        IConfirmationService confirmationService,
+        ICategoryService categoryService)
+    {
+        _productService = productService;
+        _confirmationService = confirmationService;
+        _categoryService = categoryService;
+    }
+
+    public async Task LoadProductsAsync()
+    {
+        try
+        {
+            await LoadCategoriesAsync();
+
+            var products = await _productService.GetAllAsync(SearchText);
+
+            Products.Clear();
+
+            foreach (var product in products)
+            {
+                Products.Add(product);
+            }
+        }
+        catch (Exception)
+        {
+            FeedbackMessage = "No se pudieron cargar los productos.";
+        }
+    }
+
+    private async Task LoadCategoriesAsync(int? selectedCategoryId = null)
+    {
+        var categories = await _categoryService.GetAllAsync();
+
+        Categories.Clear();
+
+        foreach (var category in categories)
+        {
+            Categories.Add(category);
+        }
+
+        // Conservamos temporalmente la categoría inactiva
+        // si pertenece al producto que estamos editando.
+        if (selectedCategoryId.HasValue &&
+            !Categories.Any(c => c.Id == selectedCategoryId.Value))
+        {
+            var allCategories = await _categoryService.GetAllAsync(
+                includeInactive: true);
+
+            var historicalCategory = allCategories.FirstOrDefault(
+                c => c.Id == selectedCategoryId.Value);
+
+            if (historicalCategory is not null)
+            {
+                Categories.Add(historicalCategory);
+            }
+        }
+    }
+
+    [RelayCommand]
+    private async Task SearchAsync()
+    {
+        await LoadProductsAsync();
+    }
+
+    [RelayCommand]
+    private async Task SaveAsync()
+    {
+        if (!TryGetFormData(out var formData))
+        {
+            return;
+        }
+
+        try
+        {
+            if (EditingProductId.HasValue)
+            {
+                await _productService.UpdateAsync(
+                    EditingProductId.Value,
+                    formData);
+
+                FeedbackMessage = "Producto actualizado correctamente.";
+            }
+            else
+            {
+                await _productService.CreateAsync(formData);
+
+                FeedbackMessage = "Producto creado correctamente.";
+            }
+
+            ClearForm();
+            await LoadProductsAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            FeedbackMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            FeedbackMessage = "Ocurrió un error al guardar el producto.";
+        }
+    }
+
+    [RelayCommand]
+    private void ClearForm()
+    {
+        EditingProductId = null;
+        IsEditing = false;
+
+        FormTitle = "Nuevo producto";
+
+        Name = string.Empty;
+        Barcode = string.Empty;
+
+        CostPriceText = "0";
+        SalePriceText = "0";
+        StockText = "0";
+        MinimumStockText = "0";
+
+        FeedbackMessage = string.Empty;
+        SelectedCategoryId = null;
+
+        var inactiveCategories = Categories
+            .Where(c => !c.IsActive)
+            .ToList();
+
+        foreach (var category in inactiveCategories)
+        {
+            Categories.Remove(category);
+        }
+    }
+
+    [RelayCommand]
+    private async Task EditProductAsync(ProductDto? product)
+    {
+        if (product is null)
+        {
+            return;
+        }
+
+        await LoadCategoriesAsync(product.CategoryId);
+
+        EditingProductId = product.Id;
+        IsEditing = true;
+
+        Name = product.Name;
+        Barcode = product.Barcode ?? string.Empty;
+
+        CostPriceText = FormatDecimal(product.CostPrice);
+        SalePriceText = FormatDecimal(product.SalePrice);
+        StockText = FormatDecimal(product.Stock);
+        MinimumStockText = FormatDecimal(product.MinimumStock);
+
+        SelectedCategoryId = product.CategoryId;
+
+        FormTitle = "Editar producto";
+        FeedbackMessage = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task DeactivateProduct(ProductDto? product)
+    {
+        if (product is null)
+        {
+            return;
+        }
+
+        bool confirmed = _confirmationService.Confirm(
+            $"¿Estás seguro de que querés desactivar el producto '{product.Name}'?",
+            "Confirmar desactivación");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await _productService.DeactivateAsync(product.Id);
+
+            if (EditingProductId == product.Id)
+            {
+                ClearForm();
+            }
+
+            FeedbackMessage = "Producto desactivado correctamente.";
+
+            await LoadProductsAsync();
+        }
+        catch (InvalidOperationException ex)
+        {
+            FeedbackMessage = ex.Message;
+        }
+        catch (Exception)
+        {
+            FeedbackMessage = "No se pudo desactivar el producto.";
+        }
+    }
+
+    private bool TryGetFormData(out ProductFormDto formData)
+    {
+        formData = new ProductFormDto();
+
+        if (!TryParseDecimal(CostPriceText, out decimal costPrice) ||
+            !TryParseDecimal(SalePriceText, out decimal salePrice) ||
+            !TryParseDecimal(StockText, out decimal stock) ||
+            !TryParseDecimal(MinimumStockText, out decimal minimumStock))
+        {
+            FeedbackMessage = "Verificá que los valores numéricos sean válidos.";
+            return false;
+        }
+
+        formData = new ProductFormDto
+        {
+            Name = Name,
+            Barcode = Barcode,
+            CostPrice = costPrice,
+            SalePrice = salePrice,
+            Stock = stock,
+            MinimumStock = minimumStock,
+            CategoryId = SelectedCategoryId
+        };
+
+        return true;
+    }
+
+    private static bool TryParseDecimal(
+        string value,
+        out decimal result)
+    {
+        return decimal.TryParse(
+            value,
+            NumberStyles.Number,
+            CultureInfo.CurrentCulture,
+            out result);
+    }
+
+    private static string FormatDecimal(decimal value)
+    {
+        return value.ToString(
+            "0.##",
+            CultureInfo.CurrentCulture);
+    }
+}
