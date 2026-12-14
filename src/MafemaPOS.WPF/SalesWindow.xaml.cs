@@ -1,7 +1,10 @@
-﻿using MafemaPOS.WPF.ViewModels;
+﻿
+using MafemaPOS.WPF.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace MafemaPOS.WPF.Views;
 
@@ -16,6 +19,12 @@ public partial class SalesWindow : Window
     {
         InitializeComponent();
 
+        IsVisibleChanged += (_, _) =>
+        {
+            if (IsVisible && SalesContentGrid.Visibility == Visibility.Visible)
+                FocusProductSearch();
+        };
+
         _viewModel = viewModel;
         _serviceProvider = serviceProvider;
         DataContext = _viewModel;
@@ -23,7 +32,34 @@ public partial class SalesWindow : Window
         Loaded += async (_, _) =>
         {
             await _viewModel.LoadProductsAsync();
+            FocusProductSearch();
         };
+    }
+
+    private void FocusProductSearch()
+    {
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Input,
+            new Action(() =>
+            {
+                ProductSearchTextBox.Focus();
+                Keyboard.Focus(ProductSearchTextBox);
+                ProductSearchTextBox.SelectAll();
+            }));
+    }
+
+    private async void ProductSearchTextBox_PreviewKeyDown(
+        object sender,
+        KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter)
+            return;
+
+        e.Handled = true;
+
+        await _viewModel.ProcessBarcodeAsync();
+
+        FocusProductSearch();
     }
 
     private void ShowPage(Page page)
@@ -40,6 +76,15 @@ public partial class SalesWindow : Window
         SalesContentGrid.Visibility = Visibility.Visible;
 
         await _viewModel.LoadProductsAsync();
+
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.ApplicationIdle,
+            new Action(() =>
+            {
+                ProductSearchTextBox.Focus();
+                Keyboard.Focus(ProductSearchTextBox);
+                ProductSearchTextBox.SelectAll();
+            }));
     }
 
     private void OpenProducts_Click(object sender, RoutedEventArgs e)

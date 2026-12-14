@@ -741,10 +741,12 @@
 
                             <!--  Texto de búsqueda  -->
                             <TextBox
+                                x:Name="ProductSearchTextBox"
                                 Grid.Column="3"
                                 Height="36"
                                 VerticalContentAlignment="Center"
                                 FontSize="13"
+                                PreviewKeyDown="ProductSearchTextBox_PreviewKeyDown"
                                 Style="{StaticResource DarkTextBoxStyle}"
                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
                         </Grid>

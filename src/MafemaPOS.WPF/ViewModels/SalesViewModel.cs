@@ -22,6 +22,7 @@ public partial class SalesViewModel : ObservableObject
 
     private CancellationTokenSource? _searchCancellationTokenSource;
     private int _productSearchVersion;
+    private bool _isProcessingBarcode;
 
     // ==================================================
     // COLECCIONES
@@ -252,6 +253,58 @@ public partial class SalesViewModel : ObservableObject
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    public async Task ProcessBarcodeAsync()
+    {
+        string barcode = SearchText.Trim();
+
+        if (string.IsNullOrWhiteSpace(barcode) || _isProcessingBarcode)
+            return;
+
+        _isProcessingBarcode = true;
+
+        // Cancela la búsqueda dinámica que pudo iniciarse mientras el lector estaba escribiendo el código.
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource?.Dispose();
+        _searchCancellationTokenSource = null;
+
+        // Invalida cualquier resultado de búsqueda anterior.
+        ++_productSearchVersion;
+
+        try
+        {
+            var products = await _productService.GetAllAsync(
+                barcode,
+                includeInactive: false,
+                searchMode: ProductSearchMode.Barcode);
+
+            var product = products.FirstOrDefault(p =>
+                string.Equals(
+                    p.Barcode,
+                    barcode,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (product == null)
+            {
+                FeedbackMessage =
+                    $"No se encontró ningún producto con el código '{barcode}'.";
+            }
+            else
+            {
+                AddProduct(product);
+            }
+        }
+        catch (Exception ex)
+        {
+            FeedbackMessage =
+                $"Error al procesar el código de barras: {ex.Message}";
+        }
+        finally
+        {
+            SearchText = string.Empty;
+            _isProcessingBarcode = false;
         }
     }
 
