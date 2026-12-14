@@ -14,6 +14,8 @@ public partial class SalesViewModel : ObservableObject
 {
     private readonly IProductService _productService;
     private readonly ISaleService _saleService;
+    private CancellationTokenSource? _searchCancellationTokenSource;
+    private int _productSearchVersion;
 
     public ObservableCollection<ProductDto> Products { get; } = new();
 
@@ -58,20 +60,37 @@ public partial class SalesViewModel : ObservableObject
         Cart.CollectionChanged += OnCartCollectionChanged;
     }
 
-    // --------------------------------------------------
-    // PRODUCTOS
-    // --------------------------------------------------
-
-    [RelayCommand]
-    public async Task LoadProductsAsync()
+    partial void OnSearchTextChanged(string value)
     {
+        _ = SearchProductsWithDebounceAsync(value);
+    }
+
+    private async Task SearchProductsWithDebounceAsync(string searchText)
+    {
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource?.Dispose();
+
+        var cancellationTokenSource = new CancellationTokenSource();
+
+        _searchCancellationTokenSource = cancellationTokenSource;
+
+        int requestVersion = ++_productSearchVersion;
+
         try
         {
-            IsBusy = true;
+            // Espera 250 ms desde la última modificación del texto.
+            await Task.Delay(250, cancellationTokenSource.Token);
 
             var products = await _productService.GetAllAsync(
-                SearchText,
+                searchText,
                 includeInactive: false);
+
+            // Descarta resultados de búsquedas anteriores.
+            if (cancellationTokenSource.IsCancellationRequested ||
+                requestVersion != _productSearchVersion)
+            {
+                return;
+            }
 
             Products.Clear();
 
@@ -80,19 +99,79 @@ public partial class SalesViewModel : ObservableObject
                 Products.Add(product);
             }
 
-            if (Products.Count == 0)
-            {
-                FeedbackMessage = "No se encontraron productos.";
-            }
-            else
-            {
-                FeedbackMessage = string.Empty;
-            }
+            FeedbackMessage = Products.Count == 0
+                ? "No se encontraron productos."
+                : string.Empty;
+        }
+        catch (OperationCanceledException)
+        {
+            // Es normal: significa que el usuario siguió escribiendo.
         }
         catch (Exception ex)
         {
-            FeedbackMessage =
-                $"Error al cargar los productos: {ex.Message}";
+            if (!cancellationTokenSource.IsCancellationRequested &&
+                requestVersion == _productSearchVersion)
+            {
+                FeedbackMessage =
+                    $"Error al buscar productos: {ex.Message}";
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(
+                _searchCancellationTokenSource,
+                cancellationTokenSource))
+            {
+                _searchCancellationTokenSource = null;
+                cancellationTokenSource.Dispose();
+            }
+        }
+    }
+
+    // --------------------------------------------------
+    // PRODUCTOS
+    // --------------------------------------------------
+
+    [RelayCommand]
+    public async Task LoadProductsAsync()
+    {
+        // Cancela cualquier búsqueda dinámica pendiente.
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource?.Dispose();
+        _searchCancellationTokenSource = null;
+
+        int requestVersion = ++_productSearchVersion;
+
+        try
+        {
+            IsBusy = true;
+
+            var products = await _productService.GetAllAsync(
+                SearchText,
+                includeInactive: false);
+
+            // Evita que una consulta anterior sobrescriba resultados nuevos.
+            if (requestVersion != _productSearchVersion)
+                return;
+
+            Products.Clear();
+
+            foreach (var product in products)
+            {
+                Products.Add(product);
+            }
+
+            FeedbackMessage = Products.Count == 0
+                ? "No se encontraron productos."
+                : string.Empty;
+        }
+        catch (Exception ex)
+        {
+            if (requestVersion == _productSearchVersion)
+            {
+                FeedbackMessage =
+                    $"Error al cargar los productos: {ex.Message}";
+            }
         }
         finally
         {

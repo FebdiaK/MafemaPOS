@@ -654,25 +654,11 @@
                         BorderBrush="{StaticResource BorderSubtleBrush}"
                         BorderThickness="0,0,0,1">
                         <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
                             <TextBox
-                                Grid.Column="0"
                                 Height="36"
                                 FontSize="13"
                                 Style="{StaticResource DarkTextBoxStyle}"
                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-
-                            <Button
-                                Grid.Column="1"
-                                Margin="8,0,0,0"
-                                Padding="18,6"
-                                Command="{Binding LoadProductsCommand}"
-                                Content="Buscar"
-                                Style="{StaticResource DarkButtonStyle}" />
                         </Grid>
                     </Border>
 
