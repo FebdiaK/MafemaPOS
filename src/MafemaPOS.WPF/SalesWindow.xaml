@@ -257,18 +257,7 @@
                         VerticalAlignment="Center"
                         DockPanel.Dock="Left"
                         Orientation="Horizontal">
-                        <Button Command="{Binding LoadProductsCommand}" Style="{StaticResource TopBarButtonStyle}">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    FontSize="14"
-                                    Text="🔍" />
-                                <TextBlock
-                                    Margin="0,2,0,0"
-                                    FontSize="11"
-                                    Text="Buscar" />
-                            </StackPanel>
-                        </Button>
+
 
                         <Button Click="OpenProducts_Click" Style="{StaticResource TopBarButtonStyle}">
                             <StackPanel HorizontalAlignment="Center">
@@ -388,28 +377,7 @@
                         </Button>
                     </WrapPanel>
 
-                    <StackPanel
-                        VerticalAlignment="Center"
-                        DockPanel.Dock="Right"
-                        Orientation="Horizontal">
-                        <Button
-                            MinWidth="120"
-                            Command="{Binding RegisterSaleCommand}"
-                            Style="{StaticResource ConfirmButtonStyle}">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    FontSize="13"
-                                    FontWeight="Bold"
-                                    Text="CONFIRMAR" />
-                                <TextBlock
-                                    Margin="0,1,0,0"
-                                    HorizontalAlignment="Center"
-                                    FontSize="10"
-                                    Text="Registrar venta" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
+
                 </DockPanel>
             </Border>
 
@@ -727,14 +695,78 @@
                                 Height="44"
                                 Command="{Binding ClearCartCommand}"
                                 Content="Vaciar carrito"
-                                Style="{StaticResource DangerButtonStyle}" />
+                                Style="{StaticResource DangerButtonStyle}">
+
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="4">
+                                            <Grid>
+                                                <ContentPresenter
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Content="{TemplateBinding Content}" />
+
+                                                <Border
+                                                    Margin="5,4,0,0"
+                                                    Padding="4,1"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    Background="#25282C"
+                                                    CornerRadius="3">
+                                                    <TextBlock
+                                                        FontSize="12"
+                                                        FontWeight="Bold"
+                                                        Foreground="#D1D5DB"
+                                                        Text="F5" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
 
                             <Button
                                 Grid.Column="2"
                                 Height="44"
                                 Command="{Binding RegisterSaleCommand}"
                                 Content="CONFIRMAR VENTA"
-                                Style="{StaticResource ConfirmButtonStyle}" />
+                                Style="{StaticResource ConfirmButtonStyle}">
+
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border
+                                            Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            CornerRadius="4">
+                                            <Grid>
+                                                <ContentPresenter
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Content="{TemplateBinding Content}" />
+
+                                                <Border
+                                                    Margin="5,4,0,0"
+                                                    Padding="4,1"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Top"
+                                                    Background="#25282C"
+                                                    CornerRadius="3">
+                                                    <TextBlock
+                                                        FontSize="12"
+                                                        FontWeight="Bold"
+                                                        Foreground="#D1D5DB"
+                                                        Text="F4" />
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
                         </Grid>
                     </Grid>
                 </Border>
@@ -807,16 +839,69 @@
                                 Style="{StaticResource DarkToggleButtonStyle}"
                                 ToolTip="Buscar solamente por código de barras" />
 
-                            <!--  Texto de búsqueda  -->
-                            <TextBox
-                                x:Name="ProductSearchTextBox"
-                                Grid.Column="3"
-                                Height="36"
-                                VerticalContentAlignment="Center"
-                                FontSize="13"
-                                PreviewKeyDown="ProductSearchTextBox_PreviewKeyDown"
-                                Style="{StaticResource DarkTextBoxStyle}"
-                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                            <!--  Buscador de productos  -->
+                            <Grid Grid.Column="3">
+
+                                <TextBox
+                                    x:Name="ProductSearchTextBox"
+                                    Height="36"
+                                    Padding="8,0,32,0"
+                                    VerticalContentAlignment="Center"
+                                    FontSize="13"
+                                    PreviewKeyDown="ProductSearchTextBox_PreviewKeyDown"
+                                    Style="{StaticResource DarkTextBoxStyle}"
+                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <!--  Placeholder  -->
+                                <TextBlock
+                                    Margin="10,0,35,0"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    Foreground="#92979E"
+                                    IsHitTestVisible="False"
+                                    Text="Presione F2 para buscar productos...">
+
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SearchText}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <!--  Botón para limpiar  -->
+                                <Button
+                                    Width="28"
+                                    Height="28"
+                                    Margin="0,0,5,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Click="ClearProductSearch_Click"
+                                    Content="×"
+                                    Cursor="Hand"
+                                    FontSize="16"
+                                    FontWeight="Bold"
+                                    Foreground="#92979E">
+
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding SearchText}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                </Button>
+
+                            </Grid>
                         </Grid>
                     </Border>
 

@@ -125,6 +125,13 @@ public partial class SalesWindow : Window
                 break;
         }
     }
+
+    private void ClearProductSearch_Click(object sender, RoutedEventArgs e)
+    {
+        _viewModel.SearchText = string.Empty;
+        FocusProductSearch();
+    }
+
     private void OpenProducts_Click(object sender, RoutedEventArgs e)
     {
         var productsVm = _serviceProvider.GetRequiredService<ProductsViewModel>();
