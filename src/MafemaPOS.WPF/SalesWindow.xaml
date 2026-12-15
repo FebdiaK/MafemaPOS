@@ -185,7 +185,7 @@
                         <Border
                             x:Name="TileBorder"
                             Width="152"
-                            Height="122"
+                            MinHeight="110"
                             Padding="10"
                             Background="#2E3136"
                             BorderBrush="#43474E"
@@ -453,7 +453,7 @@
                                 Padding="14,8"
                                 Command="{Binding RemoveCartItemCommand}"
                                 CommandParameter="{Binding SelectedItem, ElementName=CartListBox}"
-                                Content="✕ Quitar"
+                                Content="✕  Quitar"
                                 Style="{StaticResource DangerButtonStyle}" />
 
                             <TextBlock
@@ -475,7 +475,9 @@
                             BorderThickness="0"
                             ItemContainerStyle="{StaticResource CartItemStyle}"
                             ItemsSource="{Binding Cart}"
-                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            ScrollViewer.CanContentScroll="True"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            VirtualizingPanel.ScrollUnit="Pixel">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <Grid>
@@ -492,29 +494,74 @@
                                                 Text="{Binding ProductName}"
                                                 TextTrimming="CharacterEllipsis" />
 
-                                            <StackPanel Margin="0,3,0,0" Orientation="Horizontal">
-                                                <TextBlock
-                                                    FontSize="12"
-                                                    Foreground="#D1D5DB"
-                                                    Text="{Binding UnitPrice, StringFormat=Unit: {0:C2}}" />
-                                                <TextBlock
-                                                    Margin="10,0,0,0"
-                                                    FontSize="12"
-                                                    Foreground="#E5E7EB"
-                                                    Text="{Binding Subtotal, StringFormat=Sub: {0:C2}}" />
-                                            </StackPanel>
+                                            <TextBlock
+                                                Margin="0,3,0,0"
+                                                FontSize="12"
+                                                Foreground="#D1D5DB"
+                                                Text="{Binding UnitPrice, StringFormat=Unit: {0:C2}}" />
+
+                                            <TextBlock
+                                                Margin="0,2,0,0"
+                                                FontSize="11"
+                                                Foreground="#4ADE80"
+                                                Text="{Binding UnitProfit, StringFormat=Ganancia/unidad: {0:C2}}" />
+
+                                            <TextBlock
+                                                Margin="0,2,0,0"
+                                                FontSize="12"
+                                                Foreground="#E5E7EB"
+                                                Text="{Binding Subtotal, StringFormat=Subtotal: {0:C2}}" />
+
+                                            <TextBlock
+                                                Margin="0,2,0,0"
+                                                FontSize="11"
+                                                FontWeight="SemiBold"
+                                                Foreground="#4ADE80"
+                                                Text="{Binding EstimatedProfit, StringFormat=Ganancia: {0:C2}}" />
                                         </StackPanel>
 
-                                        <TextBlock
+                                        <StackPanel
                                             Grid.Column="1"
-                                            Margin="10,0,0,0"
+                                            Margin="8,0,0,0"
                                             VerticalAlignment="Center"
-                                            FontSize="18"
-                                            FontWeight="Bold"
-                                            Foreground="White"
-                                            Text="{Binding Quantity}" />
+                                            Orientation="Horizontal">
+
+                                            <Button
+                                                Width="28"
+                                                Height="30"
+                                                MinWidth="0"
+                                                Margin="0,0,3,0"
+                                                Padding="0"
+                                                Command="{Binding DataContext.DecreaseQuantityCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                CommandParameter="{Binding}"
+                                                Content="−"
+                                                FontSize="16"
+                                                Style="{StaticResource DarkButtonStyle}" />
+
+                                            <TextBox
+                                                Width="48"
+                                                Height="30"
+                                                Padding="2"
+                                                HorizontalContentAlignment="Center"
+                                                VerticalContentAlignment="Center"
+                                                FontSize="13"
+                                                Text="{Binding Quantity, UpdateSourceTrigger=LostFocus, StringFormat=0.###}" />
+
+                                            <Button
+                                                Width="28"
+                                                Height="30"
+                                                MinWidth="0"
+                                                Margin="3,0,0,0"
+                                                Padding="0"
+                                                Command="{Binding DataContext.IncreaseQuantityCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                CommandParameter="{Binding}"
+                                                Content="+"
+                                                FontSize="16"
+                                                Style="{StaticResource DarkButtonStyle}" />
+                                        </StackPanel>
                                     </Grid>
                                 </DataTemplate>
+
                             </ListBox.ItemTemplate>
                         </ListBox>
 
@@ -615,6 +662,26 @@
                                         FontWeight="Bold"
                                         Foreground="#F87171"
                                         Text="{Binding RemainingAmount, StringFormat={}{0:C2}}" />
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="#4ADE80"
+                                        Text="Ganancia estimada" />
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        Foreground="#4ADE80"
+                                        Text="{Binding EstimatedProfit, StringFormat={}{0:C2}}" />
                                 </Grid>
 
                                 <Grid>
@@ -732,6 +799,7 @@
                                 Width="48"
                                 Height="36"
                                 Margin="0,0,8,0"
+                                Padding="0,0,0,1"
                                 Command="{Binding SearchByBarcodeCommand}"
                                 Content="▥"
                                 FontSize="20"
@@ -760,7 +828,9 @@
                         BorderThickness="0"
                         ItemContainerStyle="{StaticResource ProductTileStyle}"
                         ItemsSource="{Binding Products}"
-                        ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        ScrollViewer.CanContentScroll="True"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        VirtualizingPanel.ScrollUnit="Pixel">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <WrapPanel Orientation="Horizontal" />
@@ -769,6 +839,8 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Button
+                                    MinWidth="130"
+                                    MinHeight="110"
                                     Padding="10"
                                     HorizontalContentAlignment="Stretch"
                                     VerticalContentAlignment="Stretch"
@@ -818,7 +890,7 @@
                                         <StackPanel Grid.Row="0" VerticalAlignment="Center">
                                             <TextBlock
                                                 HorizontalAlignment="Center"
-                                                FontSize="14"
+                                                FontSize="13"
                                                 FontWeight="SemiBold"
                                                 Foreground="White"
                                                 Text="{Binding Name}"
@@ -831,10 +903,18 @@
                                                 FontSize="11"
                                                 Foreground="#9CA3AF"
                                                 Text="{Binding Stock, StringFormat=Stock: {0}}" />
+                                            <TextBlock
+                                                Margin="0,4,0,0"
+                                                HorizontalAlignment="Center"
+                                                FontSize="10"
+                                                FontWeight="SemiBold"
+                                                Foreground="#4ADE80"
+                                                Text="{Binding EstimatedUnitProfit, StringFormat=Ganancia: {0:C2}}" />
                                         </StackPanel>
 
                                         <TextBlock
                                             Grid.Row="1"
+                                            Margin="0,8,0,0"
                                             HorizontalAlignment="Center"
                                             FontSize="13"
                                             FontWeight="Bold"

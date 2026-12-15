@@ -81,6 +81,9 @@ public partial class SalesViewModel : ObservableObject
     public decimal RemainingAmount =>
         SaleTotal - PaymentTotal;
 
+    public decimal EstimatedProfit =>
+       Cart.Sum(item => item.EstimatedProfit);
+
     // ==================================================
     // CONSTRUCTOR
     // ==================================================
@@ -350,6 +353,7 @@ public partial class SalesViewModel : ObservableObject
 
         OnPropertyChanged(nameof(SaleTotal));
         OnPropertyChanged(nameof(RemainingAmount));
+        OnPropertyChanged(nameof(EstimatedProfit));
     }
 
     [RelayCommand]
@@ -384,6 +388,46 @@ public partial class SalesViewModel : ObservableObject
 
         OnPropertyChanged(nameof(SaleTotal));
         OnPropertyChanged(nameof(PaymentTotal));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+
+    [RelayCommand]
+    private void IncreaseQuantity(SaleCartItemViewModel? item)
+    {
+        if (item == null)
+            return;
+
+        if (item.Quantity + 1 > item.AvailableStock)
+        {
+            FeedbackMessage = "No hay suficiente stock disponible.";
+            return;
+        }
+
+        item.Quantity += 1;
+        FeedbackMessage = string.Empty;
+
+        OnPropertyChanged(nameof(SaleTotal));
+        OnPropertyChanged(nameof(EstimatedProfit));
+        OnPropertyChanged(nameof(RemainingAmount));
+    }
+
+    [RelayCommand]
+    private void DecreaseQuantity(SaleCartItemViewModel? item)
+    {
+        if (item == null)
+            return;
+
+        if (item.Quantity <= 1)
+        {
+            RemoveCartItem(item);
+            return;
+        }
+
+        item.Quantity -= 1;
+        FeedbackMessage = string.Empty;
+
+        OnPropertyChanged(nameof(SaleTotal));
+        OnPropertyChanged(nameof(EstimatedProfit));
         OnPropertyChanged(nameof(RemainingAmount));
     }
 
@@ -576,6 +620,7 @@ public partial class SalesViewModel : ObservableObject
         NotifyCollectionChangedEventArgs e)
     {
         OnPropertyChanged(nameof(SaleTotal));
+        OnPropertyChanged(nameof(EstimatedProfit));
         OnPropertyChanged(nameof(RemainingAmount));
     }
 
@@ -586,6 +631,7 @@ public partial class SalesViewModel : ObservableObject
         if (e.PropertyName == nameof(SaleCartItemViewModel.Quantity))
         {
             OnPropertyChanged(nameof(SaleTotal));
+            OnPropertyChanged(nameof(EstimatedProfit));
             OnPropertyChanged(nameof(RemainingAmount));
         }
     }

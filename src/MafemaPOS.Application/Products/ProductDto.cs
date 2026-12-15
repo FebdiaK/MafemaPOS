@@ -12,6 +12,7 @@ public class ProductDto
 
     public decimal SalePrice { get; set; }
 
+    public decimal EstimatedUnitProfit => SalePrice - CostPrice;
     public decimal Stock { get; set; }
 
     public decimal MinimumStock { get; set; }
