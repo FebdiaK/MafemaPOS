@@ -15,7 +15,8 @@ public partial class SalesWindow : Window
 
     public SalesWindow(
         SalesViewModel viewModel,
-        IServiceProvider serviceProvider)
+        IServiceProvider serviceProvider
+        )
     {
         InitializeComponent();
 
@@ -28,6 +29,7 @@ public partial class SalesWindow : Window
         _viewModel = viewModel;
         _serviceProvider = serviceProvider;
         DataContext = _viewModel;
+        PreviewKeyDown += SalesWindow_PreviewKeyDown;
 
         Loaded += async (_, _) =>
         {
@@ -77,7 +79,7 @@ public partial class SalesWindow : Window
 
         await _viewModel.LoadProductsAsync();
 
-        Dispatcher.BeginInvoke(
+        await Dispatcher.BeginInvoke(
             DispatcherPriority.ApplicationIdle,
             new Action(() =>
             {
@@ -87,6 +89,42 @@ public partial class SalesWindow : Window
             }));
     }
 
+    private void SalesWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // Los atajos solo funcionan en la pantalla principal de ventas.
+        if (SalesContentGrid.Visibility != Visibility.Visible ||
+            ContentFrame.Visibility == Visibility.Visible)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.F2:
+                FocusProductSearch();
+                e.Handled = true;
+                break;
+
+            case Key.F4:
+                if (_viewModel.RegisterSaleCommand.CanExecute(null))
+                    _viewModel.RegisterSaleCommand.Execute(null);
+
+                e.Handled = true;
+                break;
+
+            case Key.F5:
+                _viewModel.ClearCartCommand.Execute(null);
+                FocusProductSearch();
+                e.Handled = true;
+                break;
+
+            case Key.Escape:
+                _viewModel.SearchText = string.Empty;
+                FocusProductSearch();
+                e.Handled = true;
+                break;
+        }
+    }
     private void OpenProducts_Click(object sender, RoutedEventArgs e)
     {
         var productsVm = _serviceProvider.GetRequiredService<ProductsViewModel>();
