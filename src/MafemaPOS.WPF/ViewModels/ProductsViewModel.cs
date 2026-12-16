@@ -19,6 +19,9 @@ public partial class ProductsViewModel : ObservableObject
     private List<CategoryDto> _loadedCategories = new();
 
     public ObservableCollection<CategoryDto> Categories { get; } = new();
+    public ObservableCollection<ProductCategoryOptionViewModel> CategoryOptions { get; } = new();
+
+    private List<CategoryDto> _categoryPathCategories = new();
 
     public ObservableCollection<ProductDto> Products { get; } = new();
 
@@ -125,6 +128,8 @@ public partial class ProductsViewModel : ObservableObject
         _loadedCategories = (await _categoryService.GetAllAsync())
             .ToList();
 
+        _categoryPathCategories = _loadedCategories.ToList();
+
         Categories.Clear();
 
         foreach (var category in _loadedCategories)
@@ -134,11 +139,12 @@ public partial class ProductsViewModel : ObservableObject
 
         // Conservamos temporalmente la categoría inactiva
         // si pertenece al producto que estamos editando.
-        if (selectedCategoryId.HasValue &&
-            !Categories.Any(c => c.Id == selectedCategoryId.Value))
+        if (selectedCategoryId.HasValue && !Categories.Any(c => c.Id == selectedCategoryId.Value))
         {
             var allCategories = await _categoryService.GetAllAsync(
                 includeInactive: true);
+
+            _categoryPathCategories = allCategories.ToList();
 
             var historicalCategory = allCategories.FirstOrDefault(
                 c => c.Id == selectedCategoryId.Value);
@@ -150,8 +156,8 @@ public partial class ProductsViewModel : ObservableObject
         }
 
         BuildCategoryTree();
+        BuildCategoryOptions();
     }
-
 
     private void BuildCategoryTree()
     {
@@ -215,6 +221,44 @@ public partial class ProductsViewModel : ObservableObject
 
             AddChildren(node.Children, category.Id);
         }
+    }
+
+
+    private void BuildCategoryOptions()
+    {
+        CategoryOptions.Clear();
+
+        foreach (var category in Categories.OrderBy(c => c.Name))
+        {
+            CategoryOptions.Add(new ProductCategoryOptionViewModel
+            {
+                Id = category.Id,
+                DisplayPath = GetCategoryPath(category)
+            });
+        }
+    }
+
+    private string GetCategoryPath(CategoryDto category)
+    {
+        var path = new List<string>();
+        var currentCategory = category;
+        var visitedIds = new HashSet<int>();
+
+        while (currentCategory is not null)
+        {
+            if (!visitedIds.Add(currentCategory.Id))
+                break;
+
+            path.Insert(0, currentCategory.Name);
+
+            if (!currentCategory.ParentCategoryId.HasValue)
+                break;
+
+            currentCategory = _categoryPathCategories.FirstOrDefault(
+                c => c.Id == currentCategory.ParentCategoryId.Value);
+        }
+
+        return string.Join(" / ", path);
     }
 
 

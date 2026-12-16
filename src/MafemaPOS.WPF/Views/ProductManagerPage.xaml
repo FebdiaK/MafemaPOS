@@ -517,8 +517,8 @@
 
                             <ComboBox
                                 Margin="0,0,0,14"
-                                DisplayMemberPath="Name"
-                                ItemsSource="{Binding Categories}"
+                                DisplayMemberPath="DisplayPath"
+                                ItemsSource="{Binding CategoryOptions}"
                                 SelectedValue="{Binding SelectedCategoryId, UpdateSourceTrigger=PropertyChanged}"
                                 SelectedValuePath="Id"
                                 Style="{StaticResource DarkCombo}" />
