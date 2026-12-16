@@ -9,17 +9,20 @@ public partial class ProductManagerPage : Page
 {
     private readonly ProductsViewModel _viewModel;
     private readonly IServiceProvider _serviceProvider;
+    private readonly Action<Page> _showPage;
     private readonly Action? _onBackToSales;
 
     public ProductManagerPage(
         ProductsViewModel viewModel,
         IServiceProvider serviceProvider,
+        Action<Page> showPage,
         Action? onBackToSales = null)
     {
         InitializeComponent();
 
         _viewModel = viewModel;
         _serviceProvider = serviceProvider;
+        _showPage = showPage;
         _onBackToSales = onBackToSales;
 
         DataContext = _viewModel;
@@ -40,21 +43,24 @@ public partial class ProductManagerPage : Page
         var categoriesVm =
             _serviceProvider.GetRequiredService<CategoriesViewModel>();
 
-        var navigationService = NavigationService;
-
         var page = new CategoriesPage(
             categoriesVm,
-            () =>
-            {
-                var productsPage = new ProductManagerPage(
-                    _viewModel,
-                    _serviceProvider,
-                    _onBackToSales);
+            ReturnToProducts);
 
-                navigationService?.Navigate(productsPage);
-            });
-
-        navigationService?.Navigate(page);
+        _showPage(page);
     }
 
+    private void ReturnToProducts()
+    {
+        var productsVm =
+            _serviceProvider.GetRequiredService<ProductsViewModel>();
+
+        var page = new ProductManagerPage(
+            productsVm,
+            _serviceProvider,
+            _showPage,
+            _onBackToSales);
+
+        _showPage(page);
+    }
 }

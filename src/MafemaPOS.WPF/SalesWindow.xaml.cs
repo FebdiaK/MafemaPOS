@@ -135,7 +135,7 @@ public partial class SalesWindow : Window
     private void OpenProducts_Click(object sender, RoutedEventArgs e)
     {
         var productsVm = _serviceProvider.GetRequiredService<ProductsViewModel>();
-        var page = new ProductManagerPage(productsVm, _serviceProvider, ReturnToSalesAsync);
+        var page = new ProductManagerPage(productsVm, _serviceProvider, ShowPage, ReturnToSalesAsync);
         ShowPage(page);
     }
 
