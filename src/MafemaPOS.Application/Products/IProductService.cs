@@ -6,7 +6,8 @@ public interface IProductService
         string? searchTerm = null,
         bool includeInactive = false,
         CancellationToken cancellationToken = default,
-        ProductSearchMode searchMode = ProductSearchMode.All);
+        ProductSearchMode searchMode = ProductSearchMode.All,
+        bool includeOutOfStock = true);
 
     Task CreateAsync(
         ProductFormDto product,

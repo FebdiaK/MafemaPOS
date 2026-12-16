@@ -20,13 +20,15 @@ public class ProductService : IProductService
         string? searchTerm = null,
         bool includeInactive = false,
         CancellationToken cancellationToken = default,
-        ProductSearchMode searchMode = ProductSearchMode.All)
+        ProductSearchMode searchMode = ProductSearchMode.All,
+        bool includeOutOfStock = true)
     {
         var products = await _productRepository.GetAllAsync(
             searchTerm,
             includeInactive,
             cancellationToken,
-            searchMode);
+            searchMode,
+            includeOutOfStock);
 
         return products.Select(p => new ProductDto
         {

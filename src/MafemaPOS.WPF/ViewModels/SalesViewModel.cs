@@ -135,7 +135,8 @@ public partial class SalesViewModel : ObservableObject
             var products = await _productService.GetAllAsync(
                 searchText,
                 includeInactive: false,
-                searchMode: SearchMode);
+                searchMode: SearchMode,
+                includeOutOfStock: false);
 
             // Descarta resultados de búsquedas anteriores.
             if (cancellationTokenSource.IsCancellationRequested ||
@@ -228,7 +229,8 @@ public partial class SalesViewModel : ObservableObject
             var products = await _productService.GetAllAsync(
                 SearchText,
                 includeInactive: false,
-                searchMode: SearchMode);
+                searchMode: SearchMode,
+                includeOutOfStock: false);
 
             // Evita que una consulta anterior sobrescriba resultados nuevos.
             if (requestVersion != _productSearchVersion)
@@ -281,7 +283,8 @@ public partial class SalesViewModel : ObservableObject
             var products = await _productService.GetAllAsync(
                 barcode,
                 includeInactive: false,
-                searchMode: ProductSearchMode.Barcode);
+                searchMode: ProductSearchMode.Barcode,
+                includeOutOfStock: true);
 
             var product = products.FirstOrDefault(p =>
                 string.Equals(
@@ -293,6 +296,10 @@ public partial class SalesViewModel : ObservableObject
             {
                 FeedbackMessage =
                     $"No se encontró ningún producto con el código '{barcode}'.";
+            }
+            else if (product.Stock <= 0)
+            {
+                FeedbackMessage = "El producto no tiene stock disponible.";
             }
             else
             {

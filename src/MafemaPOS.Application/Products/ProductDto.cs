@@ -16,6 +16,7 @@ public class ProductDto
     public decimal Stock { get; set; }
 
     public decimal MinimumStock { get; set; }
+    public bool IsLowStock => Stock > 0 && Stock <= MinimumStock;
 
     public bool IsActive { get; set; }
 

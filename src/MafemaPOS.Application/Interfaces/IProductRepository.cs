@@ -9,7 +9,8 @@ public interface IProductRepository
         string? searchTerm,
         bool includeInactive,
         CancellationToken cancellationToken = default,
-        ProductSearchMode searchMode = ProductSearchMode.All);
+        ProductSearchMode searchMode = ProductSearchMode.All,
+        bool includeOutOfStock = true);
 
     Task<Product?> GetByIdAsync(
         int id,

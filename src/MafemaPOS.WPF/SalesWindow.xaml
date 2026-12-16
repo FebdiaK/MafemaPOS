@@ -983,11 +983,21 @@
                                                 TextWrapping="Wrap" />
 
                                             <TextBlock
-                                                Margin="0,4,0,0"
                                                 HorizontalAlignment="Center"
-                                                FontSize="11"
-                                                Foreground="#9CA3AF"
-                                                Text="{Binding Stock, StringFormat=Stock: {0}}" />
+                                                FontSize="12"
+                                                Text="{Binding Stock, StringFormat=Stock: {0}}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="#9CA3AF" />
+
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsLowStock}" Value="True">
+                                                                <Setter Property="Foreground" Value="#FACC15" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                             <TextBlock
                                                 Margin="0,4,0,0"
                                                 HorizontalAlignment="Center"

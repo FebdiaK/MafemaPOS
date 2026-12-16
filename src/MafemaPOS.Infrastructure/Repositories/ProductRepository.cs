@@ -20,7 +20,9 @@ public class ProductRepository : IProductRepository
         string? searchTerm,
         bool includeInactive,
         CancellationToken cancellationToken = default,
-        ProductSearchMode searchMode = ProductSearchMode.All)
+        ProductSearchMode searchMode = ProductSearchMode.All,
+        bool includeOutOfStock = true
+        )
     {
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
@@ -33,6 +35,9 @@ public class ProductRepository : IProductRepository
         {
             query = query.Where(p => p.IsActive);
         }
+
+        if (!includeOutOfStock)
+            query = query.Where(p => p.Stock > 0);
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
