@@ -13,6 +13,11 @@ public class ProductDto
     public decimal SalePrice { get; set; }
 
     public decimal EstimatedUnitProfit => SalePrice - CostPrice;
+
+    public decimal EstimatedMarginPercentage =>
+    SalePrice > 0
+        ? (EstimatedUnitProfit / SalePrice) * 100
+        : 0;
     public decimal Stock { get; set; }
 
     public decimal MinimumStock { get; set; }
