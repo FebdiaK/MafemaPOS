@@ -150,7 +150,7 @@
                 <Button
                     Margin="0,0,16,0"
                     Click="BackToSales_Click"
-                    Content="← Volver a ventas"
+                    Content="←   Volver"
                     DockPanel.Dock="Left"
                     Style="{StaticResource BackBtn}" />
 

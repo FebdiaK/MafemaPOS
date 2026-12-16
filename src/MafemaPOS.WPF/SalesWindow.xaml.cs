@@ -139,12 +139,6 @@ public partial class SalesWindow : Window
         ShowPage(page);
     }
 
-    private void OpenSuppliers_Click(object sender, RoutedEventArgs e)
-    {
-        var suppliersVm = _serviceProvider.GetRequiredService<SuppliersViewModel>();
-        var page = new SuppliersPage(suppliersVm, ReturnToSalesAsync);
-        ShowPage(page);
-    }
 
     private void OpenSalesHistoryWindow_Click(object sender, RoutedEventArgs e)
     {
@@ -156,7 +150,7 @@ public partial class SalesWindow : Window
     private void OpenPurchasesWindow_Click(object sender, RoutedEventArgs e)
     {
         var purchasesVm = _serviceProvider.GetRequiredService<PurchasesViewModel>();
-        var page = new PurchasesPage(purchasesVm, ReturnToSalesAsync);
+        var page = new PurchasesPage(purchasesVm, _serviceProvider, ShowPage, ReturnToSalesAsync);
         ShowPage(page);
     }
 
@@ -164,13 +158,6 @@ public partial class SalesWindow : Window
     {
         var movementsVm = _serviceProvider.GetRequiredService<CashMovementsViewModel>();
         var page = new CashMovementsPage(movementsVm, ReturnToSalesAsync);
-        ShowPage(page);
-    }
-
-    private void OpenPurchasePaymentsWindow_Click(object sender, RoutedEventArgs e)
-    {
-        var paymentsVm = _serviceProvider.GetRequiredService<PurchasePaymentsViewModel>();
-        var page = new PurchasePaymentsPage(paymentsVm, ReturnToSalesAsync);
         ShowPage(page);
     }
 
