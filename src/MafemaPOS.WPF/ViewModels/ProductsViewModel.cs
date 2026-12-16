@@ -55,6 +55,9 @@ public partial class ProductsViewModel : ObservableObject
     [ObservableProperty]
     private bool isEditing;
 
+    [ObservableProperty]
+    private bool isFormOpen;
+
     public bool IsCreating => !IsEditing;
 
     partial void OnIsEditingChanged(bool value)
@@ -70,6 +73,20 @@ public partial class ProductsViewModel : ObservableObject
         _productService = productService;
         _confirmationService = confirmationService;
         _categoryService = categoryService;
+    }
+
+    [RelayCommand]
+    private void OpenNewProduct()
+    {
+        ClearForm();
+        IsFormOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseForm()
+    {
+        IsFormOpen = false;
+        ClearForm();
     }
 
     public async Task LoadProductsAsync()
@@ -138,23 +155,29 @@ public partial class ProductsViewModel : ObservableObject
 
         try
         {
+            string successMessage;
+
             if (EditingProductId.HasValue)
             {
                 await _productService.UpdateAsync(
                     EditingProductId.Value,
                     formData);
 
-                FeedbackMessage = "Producto actualizado correctamente.";
+                successMessage = "Producto actualizado correctamente.";
             }
             else
             {
                 await _productService.CreateAsync(formData);
 
-                FeedbackMessage = "Producto creado correctamente.";
+                successMessage = "Producto creado correctamente.";
             }
 
             ClearForm();
+
             await LoadProductsAsync();
+
+            IsFormOpen = false;
+            FeedbackMessage = successMessage;
         }
         catch (InvalidOperationException ex)
         {
@@ -220,6 +243,7 @@ public partial class ProductsViewModel : ObservableObject
 
         FormTitle = "Editar producto";
         FeedbackMessage = string.Empty;
+        IsFormOpen = true;
     }
 
     [RelayCommand]

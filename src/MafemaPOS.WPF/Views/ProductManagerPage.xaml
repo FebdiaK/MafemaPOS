@@ -135,6 +135,12 @@
                 </StackPanel>
                 <Button
                     Margin="20,0,0,0"
+                    Command="{Binding OpenNewProductCommand}"
+                    Content="+ Nuevo producto"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource PrimaryBtn}" />
+                <Button
+                    Margin="20,0,0,0"
                     Click="OpenCategories_Click"
                     Content="🏷 Gestionar categorías"
                     DockPanel.Dock="Right"
@@ -144,15 +150,9 @@
 
         <!--  CONTENIDO PRINCIPAL  -->
         <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
 
             <!--  LISTADO  -->
             <Border
-                Grid.Column="0"
                 Padding="14"
                 Background="{StaticResource BgPanelBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -358,112 +358,6 @@
                     </DataGrid>
                 </Grid>
             </Border>
-
-            <!--  FORMULARIO  -->
-            <Border
-                Grid.Column="2"
-                Padding="16"
-                Background="{StaticResource BgCardBrush}"
-                BorderBrush="{StaticResource BorderSubtleBrush}"
-                BorderThickness="1"
-                CornerRadius="4">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel>
-                        <TextBlock
-                            Margin="0,0,0,18"
-                            FontSize="19"
-                            FontWeight="SemiBold"
-                            Text="{Binding FormTitle}" />
-
-                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Nombre del producto" />
-                        <TextBox
-                            Margin="0,5,0,14"
-                            Style="{StaticResource DarkInput}"
-                            Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
-
-                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Código de barras" />
-                        <TextBox
-                            Margin="0,5,0,14"
-                            Style="{StaticResource DarkInput}"
-                            Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" />
-
-                        <TextBlock
-                            Margin="0,0,0,5"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="Categoría" />
-                        <ComboBox
-                            Margin="0,0,0,14"
-                            DisplayMemberPath="Name"
-                            ItemsSource="{Binding Categories}"
-                            SelectedValue="{Binding SelectedCategoryId, UpdateSourceTrigger=PropertyChanged}"
-                            SelectedValuePath="Id"
-                            Style="{StaticResource DarkCombo}" />
-
-                        <!--  Costo inicial: solamente al crear  -->
-                        <StackPanel Visibility="{Binding IsCreating, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Costo inicial" />
-                            <TextBox
-                                Margin="0,5,0,14"
-                                Style="{StaticResource DarkInput}"
-                                Text="{Binding CostPriceText, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-
-                        <!--  Costo de referencia: solamente al editar  -->
-                        <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Costo de referencia actual" />
-                            <TextBlock
-                                Margin="0,5,0,14"
-                                Padding="8"
-                                Background="#141618"
-                                Text="{Binding CostPriceText}" />
-                        </StackPanel>
-
-                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Precio de venta" />
-                        <TextBox
-                            Margin="0,5,0,14"
-                            Style="{StaticResource DarkInput}"
-                            Text="{Binding SalePriceText, UpdateSourceTrigger=PropertyChanged}" />
-
-                        <!--  Stock inicial: solamente al crear  -->
-                        <StackPanel Visibility="{Binding IsCreating, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Stock inicial" />
-                            <TextBox
-                                Margin="0,5,0,14"
-                                Style="{StaticResource DarkInput}"
-                                Text="{Binding StockText, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-
-                        <!--  Stock actual: solamente al editar  -->
-                        <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}">
-                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Stock actual" />
-                            <TextBlock
-                                Margin="0,5,0,14"
-                                Padding="8"
-                                Background="#141618"
-                                Text="{Binding StockText}" />
-                        </StackPanel>
-
-                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Stock mínimo" />
-                        <TextBox
-                            Margin="0,5,0,18"
-                            Style="{StaticResource DarkInput}"
-                            Text="{Binding MinimumStockText, UpdateSourceTrigger=PropertyChanged}" />
-
-                        <Button
-                            Margin="0,0,0,8"
-                            Padding="10"
-                            Command="{Binding SaveCommand}"
-                            Content="Guardar producto"
-                            Style="{StaticResource PrimaryBtn}" />
-
-                        <Button
-                            Padding="10"
-                            Command="{Binding ClearFormCommand}"
-                            Content="Limpiar formulario"
-                            Style="{StaticResource DarkBtn}" />
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
         </Grid>
 
         <!--  MENSAJES  -->
@@ -474,5 +368,174 @@
             Foreground="#93C5FD"
             Text="{Binding FeedbackMessage}"
             TextWrapping="Wrap" />
+        <!--  PANEL LATERAL DE PRODUCTOS  -->
+        <Grid
+            Grid.RowSpan="3"
+            Panel.ZIndex="10"
+            Background="#99000000"
+            Visibility="{Binding IsFormOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+            <Border
+                Width="460"
+                HorizontalAlignment="Right"
+                Background="{StaticResource BgCardBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1,0,0,0">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!--  ENCABEZADO DEL PANEL  -->
+                    <Border
+                        Grid.Row="0"
+                        Padding="18,16"
+                        Background="{StaticResource BgHeaderBrush}"
+                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="0,0,0,1">
+
+                        <DockPanel LastChildFill="True">
+
+                            <Button
+                                Width="34"
+                                Height="34"
+                                Command="{Binding CloseFormCommand}"
+                                Content="✕"
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource DarkBtn}" />
+
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock
+                                    FontSize="19"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding FormTitle}" />
+
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="12"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="Completá los datos del producto." />
+                            </StackPanel>
+
+                        </DockPanel>
+                    </Border>
+
+                    <!--  FORMULARIO  -->
+                    <ScrollViewer
+                        Grid.Row="1"
+                        Padding="20"
+                        VerticalScrollBarVisibility="Auto">
+
+                        <StackPanel>
+
+                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Nombre del producto" />
+
+                            <TextBox
+                                Margin="0,5,0,14"
+                                Style="{StaticResource DarkInput}"
+                                Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Código de barras" />
+
+                            <TextBox
+                                Margin="0,5,0,14"
+                                Style="{StaticResource DarkInput}"
+                                Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                                Margin="0,0,0,5"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="Categoría" />
+
+                            <ComboBox
+                                Margin="0,0,0,14"
+                                DisplayMemberPath="Name"
+                                ItemsSource="{Binding Categories}"
+                                SelectedValue="{Binding SelectedCategoryId, UpdateSourceTrigger=PropertyChanged}"
+                                SelectedValuePath="Id"
+                                Style="{StaticResource DarkCombo}" />
+
+                            <!--  COSTO INICIAL: CREACIÓN  -->
+                            <StackPanel Visibility="{Binding IsCreating, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Costo inicial" />
+
+                                <TextBox
+                                    Margin="0,5,0,14"
+                                    Style="{StaticResource DarkInput}"
+                                    Text="{Binding CostPriceText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <!--  COSTO DE REFERENCIA: EDICIÓN  -->
+                            <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Costo de referencia actual" />
+
+                                <TextBlock
+                                    Margin="0,5,0,14"
+                                    Padding="8"
+                                    Background="#141618"
+                                    Foreground="#D1D5DB"
+                                    Text="{Binding CostPriceText}" />
+                            </StackPanel>
+
+                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Precio de venta" />
+
+                            <TextBox
+                                Margin="0,5,0,14"
+                                Style="{StaticResource DarkInput}"
+                                Text="{Binding SalePriceText, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <!--  STOCK INICIAL: CREACIÓN  -->
+                            <StackPanel Visibility="{Binding IsCreating, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Stock inicial" />
+
+                                <TextBox
+                                    Margin="0,5,0,14"
+                                    Style="{StaticResource DarkInput}"
+                                    Text="{Binding StockText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <!--  STOCK ACTUAL: EDICIÓN  -->
+                            <StackPanel Visibility="{Binding IsEditing, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Stock actual" />
+
+                                <TextBlock
+                                    Margin="0,5,0,14"
+                                    Padding="8"
+                                    Background="#141618"
+                                    Foreground="#D1D5DB"
+                                    Text="{Binding StockText}" />
+                            </StackPanel>
+
+                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Stock mínimo" />
+
+                            <TextBox
+                                Margin="0,5,0,20"
+                                Style="{StaticResource DarkInput}"
+                                Text="{Binding MinimumStockText, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <Button
+                                Margin="0,0,0,8"
+                                Padding="12"
+                                Command="{Binding SaveCommand}"
+                                Content="Guardar producto"
+                                Style="{StaticResource PrimaryBtn}" />
+
+                            <Button
+                                Padding="10"
+                                Command="{Binding ClearFormCommand}"
+                                Content="Limpiar formulario"
+                                Style="{StaticResource DarkBtn}" />
+
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Page>
