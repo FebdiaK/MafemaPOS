@@ -133,6 +133,12 @@
                         Foreground="{StaticResource TextMutedBrush}"
                         Text="Administrá el catálogo de productos de MafemaPOS." />
                 </StackPanel>
+                <Button
+                    Margin="20,0,0,0"
+                    Click="OpenCategories_Click"
+                    Content="🏷 Gestionar categorías"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource DarkBtn}" />
             </DockPanel>
         </Border>
 

@@ -324,19 +324,6 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Click="OpenCategories_Click" Style="{StaticResource TopBarButtonStyle}">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    FontSize="14"
-                                    Text="🏷" />
-                                <TextBlock
-                                    Margin="0,2,0,0"
-                                    FontSize="11"
-                                    Text="Categorías" />
-                            </StackPanel>
-                        </Button>
-
                         <Button Click="OpenSuppliers_Click" Style="{StaticResource TopBarButtonStyle}">
                             <StackPanel HorizontalAlignment="Center">
                                 <TextBlock

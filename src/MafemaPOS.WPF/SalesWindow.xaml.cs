@@ -135,14 +135,7 @@ public partial class SalesWindow : Window
     private void OpenProducts_Click(object sender, RoutedEventArgs e)
     {
         var productsVm = _serviceProvider.GetRequiredService<ProductsViewModel>();
-        var page = new ProductManagerPage(productsVm, ReturnToSalesAsync);
-        ShowPage(page);
-    }
-
-    private void OpenCategories_Click(object sender, RoutedEventArgs e)
-    {
-        var categoriesVm = _serviceProvider.GetRequiredService<CategoriesViewModel>();
-        var page = new CategoriesPage(categoriesVm, ReturnToSalesAsync);
+        var page = new ProductManagerPage(productsVm, _serviceProvider, ReturnToSalesAsync);
         ShowPage(page);
     }
 
