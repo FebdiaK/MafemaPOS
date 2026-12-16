@@ -164,7 +164,7 @@ public partial class SalesWindow : Window
     private void CashRegisterButton_Click(object sender, RoutedEventArgs e)
     {
         var cashVm = _serviceProvider.GetRequiredService<CashRegisterViewModel>();
-        var page = new CashRegisterPage(cashVm, ReturnToSalesAsync);
+        var page = new CashRegisterPage(cashVm, _serviceProvider, ShowPage, ReturnToSalesAsync);
         ShowPage(page);
     }
 

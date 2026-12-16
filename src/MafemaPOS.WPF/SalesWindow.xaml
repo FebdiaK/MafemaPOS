@@ -311,19 +311,6 @@
                             </StackPanel>
                         </Button>
 
-                        <Button Click="OpenCashMovementsWindow_Click" Style="{StaticResource TopBarButtonStyle}">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock
-                                    HorizontalAlignment="Center"
-                                    FontSize="14"
-                                    Text="↕" />
-                                <TextBlock
-                                    Margin="0,2,0,0"
-                                    FontSize="11"
-                                    Text="Movim." />
-                            </StackPanel>
-                        </Button>
-
                         <Button Click="ReportsButton_Click" Style="{StaticResource TopBarButtonStyle}">
                             <StackPanel HorizontalAlignment="Center">
                                 <TextBlock

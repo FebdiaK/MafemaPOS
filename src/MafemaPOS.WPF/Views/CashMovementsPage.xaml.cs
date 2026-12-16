@@ -7,16 +7,16 @@ namespace MafemaPOS.WPF.Views;
 public partial class CashMovementsPage : Page
 {
     private readonly CashMovementsViewModel _viewModel;
-    private readonly Action? _onBackToSales;
+    private readonly Action? _onBackToCash;
 
     public CashMovementsPage(
         CashMovementsViewModel viewModel,
-        Action? onBackToSales = null)
+        Action? onBackToCash = null)
     {
         InitializeComponent();
 
         _viewModel = viewModel;
-        _onBackToSales = onBackToSales;
+        _onBackToCash = onBackToCash;
         DataContext = _viewModel;
 
         Loaded += CashMovementsPage_Loaded;
@@ -29,8 +29,8 @@ public partial class CashMovementsPage : Page
         await _viewModel.LoadDataAsync();
     }
 
-    private void BackToSales_Click(object sender, RoutedEventArgs e)
+    private void BackToCash_Click(object sender, RoutedEventArgs e)
     {
-        _onBackToSales?.Invoke();
+        _onBackToCash?.Invoke();
     }
 }

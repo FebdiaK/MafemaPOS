@@ -222,13 +222,26 @@
                         Text="Controlá la apertura, movimientos en efectivo, arqueo y cierre." />
                 </StackPanel>
 
-                <Button
-                    Width="115"
-                    Padding="12,7"
-                    Command="{Binding RefreshCommand}"
-                    Content="↻ Actualizar"
+                <StackPanel
+                    VerticalAlignment="Center"
                     DockPanel.Dock="Right"
-                    Style="{StaticResource DarkBtn}" />
+                    Orientation="Horizontal">
+
+                    <Button
+                        Margin="0,0,8,0"
+                        Padding="12,7"
+                        Click="OpenCashMovements_Click"
+                        Content="↕ Movimientos"
+                        Style="{StaticResource DarkBtn}" />
+
+                    <Button
+                        Width="115"
+                        Padding="12,7"
+                        Command="{Binding RefreshCommand}"
+                        Content="↻ Actualizar"
+                        Style="{StaticResource DarkBtn}" />
+
+                </StackPanel>
             </DockPanel>
         </Border>
 
