@@ -1,4 +1,5 @@
-﻿using MafemaPOS.Application.Interfaces;
+﻿
+using MafemaPOS.Application.Interfaces;
 using MafemaPOS.Domain.Entities;
 
 namespace MafemaPOS.Application.Categories;
@@ -20,27 +21,37 @@ public class CategoryService : ICategoryService
             includeInactive,
             cancellationToken);
 
-        return categories.Select(c => new CategoryDto
-        {
-            Id = c.Id,
-            Name = c.Name,
-            IsActive = c.IsActive
-        }).ToList();
+        return categories
+            .Select(c => new CategoryDto
+            {
+                Id = c.Id,
+                Name = c.Name,
+                IsActive = c.IsActive,
+                ParentCategoryId = c.ParentCategoryId
+            })
+            .ToList();
     }
 
     public async Task CreateAsync(
         CategoryFormDto category,
         CancellationToken cancellationToken = default)
     {
-        string normalizedName = NormalizeName(category.Name);
+        var name = NormalizeName(category.Name);
 
-        ValidateName(normalizedName);
+        ValidateName(name);
 
-        bool nameExists = await _categoryRepository.NameExistsAsync(
-            normalizedName,
-            cancellationToken: cancellationToken);
+        var categories = await _categoryRepository.GetAllAsync(
+            includeInactive: true,
+            cancellationToken);
 
-        if (nameExists)
+        await ValidateParentAsync(
+            category.ParentCategoryId,
+            categories,
+            cancellationToken);
+
+        if (await _categoryRepository.NameExistsAsync(
+            name,
+            cancellationToken: cancellationToken))
         {
             throw new InvalidOperationException(
                 "Ya existe una categoría con ese nombre.");
@@ -48,7 +59,8 @@ public class CategoryService : ICategoryService
 
         var newCategory = new Category
         {
-            Name = normalizedName,
+            Name = name,
+            ParentCategoryId = category.ParentCategoryId,
             IsActive = true
         };
 
@@ -62,10 +74,6 @@ public class CategoryService : ICategoryService
         CategoryFormDto category,
         CancellationToken cancellationToken = default)
     {
-        string normalizedName = NormalizeName(category.Name);
-
-        ValidateName(normalizedName);
-
         var existingCategory = await _categoryRepository.GetByIdAsync(
             id,
             cancellationToken);
@@ -82,18 +90,35 @@ public class CategoryService : ICategoryService
                 "No se puede modificar una categoría inactiva.");
         }
 
-        bool nameExists = await _categoryRepository.NameExistsAsync(
-            normalizedName,
-            excludedCategoryId: id,
-            cancellationToken: cancellationToken);
+        var name = NormalizeName(category.Name);
 
-        if (nameExists)
+        ValidateName(name);
+
+        var categories = await _categoryRepository.GetAllAsync(
+            includeInactive: true,
+            cancellationToken);
+
+        await ValidateParentAsync(
+            category.ParentCategoryId,
+            categories,
+            cancellationToken);
+
+        ValidateNoCycle(
+            id,
+            category.ParentCategoryId,
+            categories);
+
+        if (await _categoryRepository.NameExistsAsync(
+            name,
+            excludedCategoryId: id,
+            cancellationToken))
         {
             throw new InvalidOperationException(
                 "Ya existe otra categoría con ese nombre.");
         }
 
-        existingCategory.Name = normalizedName;
+        existingCategory.Name = name;
+        existingCategory.ParentCategoryId = category.ParentCategoryId;
 
         await _categoryRepository.UpdateAsync(
             existingCategory,
@@ -117,7 +142,25 @@ public class CategoryService : ICategoryService
         if (!category.IsActive)
         {
             throw new InvalidOperationException(
-                "La categoría ya se encuentra inactiva.");
+                "La categoría ya está inactiva.");
+        }
+
+        var categories = await _categoryRepository.GetAllAsync(
+            includeInactive: true,
+            cancellationToken);
+
+        var categoriesById = categories.ToDictionary(c => c.Id);
+
+        var hasActiveDescendants = categories.Any(c =>
+            c.IsActive &&
+            c.Id != id &&
+            IsDescendantOf(c, id, categoriesById));
+
+        if (hasActiveDescendants)
+        {
+            throw new InvalidOperationException(
+                "No se puede desactivar esta categoría porque tiene subcategorías activas. " +
+                "Primero desactivá sus subcategorías.");
         }
 
         category.IsActive = false;
@@ -145,5 +188,99 @@ public class CategoryService : ICategoryService
             throw new InvalidOperationException(
                 "El nombre de la categoría no puede superar los 100 caracteres.");
         }
+    }
+
+    private static Task ValidateParentAsync(
+        int? parentCategoryId,
+        IReadOnlyList<Category> categories,
+        CancellationToken cancellationToken)
+    {
+        if (!parentCategoryId.HasValue)
+        {
+            return Task.CompletedTask;
+        }
+
+        var parent = categories.FirstOrDefault(
+            c => c.Id == parentCategoryId.Value);
+
+        if (parent is null)
+        {
+            throw new InvalidOperationException(
+                "La categoría padre seleccionada no existe.");
+        }
+
+        if (!parent.IsActive)
+        {
+            throw new InvalidOperationException(
+                "No se puede utilizar una categoría padre que está inactiva.");
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private static void ValidateNoCycle(
+        int categoryId,
+        int? proposedParentId,
+        IReadOnlyList<Category> categories)
+    {
+        if (!proposedParentId.HasValue)
+        {
+            return;
+        }
+
+        var categoriesById = categories.ToDictionary(c => c.Id);
+        var visited = new HashSet<int>();
+
+        var currentId = proposedParentId.Value;
+
+        while (visited.Add(currentId))
+        {
+            if (currentId == categoryId)
+            {
+                throw new InvalidOperationException(
+                    "No se puede asignar esta categoría como padre porque generaría una jerarquía circular.");
+            }
+
+            if (!categoriesById.TryGetValue(currentId, out var current))
+            {
+                break;
+            }
+
+            if (!current.ParentCategoryId.HasValue)
+            {
+                break;
+            }
+
+            currentId = current.ParentCategoryId.Value;
+        }
+    }
+
+    private static bool IsDescendantOf(
+        Category category,
+        int ancestorId,
+        IReadOnlyDictionary<int, Category> categoriesById)
+    {
+        var visited = new HashSet<int>();
+        var currentParentId = category.ParentCategoryId;
+
+        while (currentParentId.HasValue &&
+               visited.Add(currentParentId.Value))
+        {
+            if (currentParentId.Value == ancestorId)
+            {
+                return true;
+            }
+
+            if (!categoriesById.TryGetValue(
+                currentParentId.Value,
+                out var parent))
+            {
+                break;
+            }
+
+            currentParentId = parent.ParentCategoryId;
+        }
+
+        return false;
     }
 }

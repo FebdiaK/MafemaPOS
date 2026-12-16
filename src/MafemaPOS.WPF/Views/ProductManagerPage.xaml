@@ -2,6 +2,7 @@
     x:Class="MafemaPOS.WPF.Views.ProductManagerPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="clr-namespace:MafemaPOS.WPF.ViewModels"
     Title="MafemaPOS - Gestión de productos"
     Background="#1E2022"
     Foreground="#F3F4F6">
@@ -139,20 +140,85 @@
                     Content="+ Nuevo producto"
                     DockPanel.Dock="Right"
                     Style="{StaticResource PrimaryBtn}" />
-                <Button
-                    Margin="20,0,0,0"
-                    Click="OpenCategories_Click"
-                    Content="🏷 Gestionar categorías"
-                    DockPanel.Dock="Right"
-                    Style="{StaticResource DarkBtn}" />
             </DockPanel>
         </Border>
 
         <!--  CONTENIDO PRINCIPAL  -->
         <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border
+                Grid.Column="0"
+                Margin="0,0,12,0"
+                Padding="12"
+                Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="4">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                        <Button
+                            Padding="8,5"
+                            Click="CreateRootCategory_Click"
+                            Content="+ Categoría"
+                            DockPanel.Dock="Right"
+                            Style="{StaticResource DarkBtn}" />
+
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontSize="17"
+                            FontWeight="SemiBold"
+                            Text="Categorías" />
+                    </DockPanel>
+
+                    <TreeView
+                        x:Name="CategoryTree"
+                        Grid.Row="1"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#F3F4F6"
+                        ItemsSource="{Binding CategoryTree}"
+                        SelectedItemChanged="CategoryTree_SelectedItemChanged">
+
+                        <TreeView.Resources>
+                            <HierarchicalDataTemplate DataType="{x:Type vm:CategoryTreeItemViewModel}" ItemsSource="{Binding Children}">
+
+                                <TextBlock
+                                    Padding="4,5"
+                                    Foreground="#F3F4F6"
+                                    Text="{Binding Name}">
+
+                                    <TextBlock.ContextMenu>
+                                        <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+
+                                            <MenuItem Click="CreateSubcategory_Click" Header="Nueva subcategoría" />
+
+                                            <MenuItem Click="EditCategory_Click" Header="Editar categoría" />
+
+                                            <Separator />
+
+                                            <MenuItem Click="DeactivateCategory_Click" Header="Desactivar categoría" />
+                                        </ContextMenu>
+                                    </TextBlock.ContextMenu>
+                                </TextBlock>
+                            </HierarchicalDataTemplate>
+                        </TreeView.Resources>
+                    </TreeView>
+                </Grid>
+            </Border>
 
             <!--  LISTADO  -->
             <Border
+                Grid.Column="1"
                 Padding="14"
                 Background="{StaticResource BgPanelBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -532,6 +598,109 @@
                                 Content="Limpiar formulario"
                                 Style="{StaticResource DarkBtn}" />
 
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+        <!--  PANEL LATERAL DE CATEGORÍAS  -->
+        <Grid
+            x:Name="CategoryFormOverlay"
+            Grid.RowSpan="3"
+            Panel.ZIndex="20"
+            Background="#99000000"
+            Visibility="{Binding IsFormOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border
+                Width="420"
+                HorizontalAlignment="Right"
+                Background="{StaticResource BgCardBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1,0,0,0">
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border
+                        Grid.Row="0"
+                        Padding="18,16"
+                        Background="{StaticResource BgHeaderBrush}"
+                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="0,0,0,1">
+
+                        <DockPanel>
+                            <Button
+                                Width="34"
+                                Height="34"
+                                Click="CloseCategoryForm_Click"
+                                Content="✕"
+                                DockPanel.Dock="Right"
+                                Style="{StaticResource DarkBtn}" />
+
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock
+                                    FontSize="19"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding FormTitle}" />
+
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="12"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="Completá los datos de la categoría." />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <ScrollViewer
+                        Grid.Row="1"
+                        Padding="20"
+                        VerticalScrollBarVisibility="Auto">
+
+                        <StackPanel>
+                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Nombre" />
+
+                            <TextBox
+                                Margin="0,5,0,18"
+                                Style="{StaticResource DarkInput}"
+                                Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <TextBlock
+                                Margin="0,0,0,5"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="Categoría superior" />
+
+
+                            <ComboBox
+                                Margin="0,0,0,20"
+                                DisplayMemberPath="DisplayPath"
+                                IsEnabled="{Binding IsParentSelectionEnabled}"
+                                ItemsSource="{Binding AvailableParentCategories}"
+                                SelectedValue="{Binding SelectedParentCategoryId, UpdateSourceTrigger=PropertyChanged}"
+                                SelectedValuePath="Id"
+                                Style="{StaticResource DarkCombo}" />
+
+
+                            <TextBlock
+                                Margin="0,0,0,16"
+                                Foreground="#93C5FD"
+                                Text="{Binding FeedbackMessage}"
+                                TextWrapping="Wrap" />
+
+                            <Button
+                                Margin="0,0,0,8"
+                                Padding="12"
+                                Command="{Binding SaveCommand}"
+                                Content="Guardar categoría"
+                                Style="{StaticResource PrimaryBtn}" />
+
+                            <Button
+                                Padding="10"
+                                Command="{Binding ClearFormCommand}"
+                                Content="Cancelar"
+                                Style="{StaticResource DarkBtn}" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

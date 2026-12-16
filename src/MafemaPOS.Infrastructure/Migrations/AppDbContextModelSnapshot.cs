@@ -116,7 +116,12 @@ namespace MafemaPOS.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("ParentCategoryId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("ParentCategoryId");
 
                     b.ToTable("Categories", (string)null);
                 });
@@ -448,6 +453,16 @@ namespace MafemaPOS.Infrastructure.Migrations
                     b.ToTable("Suppliers", (string)null);
                 });
 
+            modelBuilder.Entity("MafemaPOS.Domain.Entities.Category", b =>
+                {
+                    b.HasOne("MafemaPOS.Domain.Entities.Category", "ParentCategory")
+                        .WithMany("Subcategories")
+                        .HasForeignKey("ParentCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ParentCategory");
+                });
+
             modelBuilder.Entity("MafemaPOS.Domain.Entities.InventoryLayer", b =>
                 {
                     b.HasOne("MafemaPOS.Domain.Entities.Product", "Product")
@@ -569,6 +584,8 @@ namespace MafemaPOS.Infrastructure.Migrations
             modelBuilder.Entity("MafemaPOS.Domain.Entities.Category", b =>
                 {
                     b.Navigation("Products");
+
+                    b.Navigation("Subcategories");
                 });
 
             modelBuilder.Entity("MafemaPOS.Domain.Entities.Product", b =>

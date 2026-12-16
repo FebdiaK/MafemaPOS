@@ -73,7 +73,6 @@ public partial class App : System.Windows.Application
                 services.AddTransient<ProductManagerPage>();
 
                 services.AddTransient<CategoriesViewModel>();
-                services.AddTransient<CategoriesPage>();
 
                 services.AddTransient<SalesHistoryViewModel>();
                 services.AddTransient<SalesHistoryPage>();

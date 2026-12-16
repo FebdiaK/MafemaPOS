@@ -15,9 +15,14 @@ public partial class ProductsViewModel : ObservableObject
     private readonly IConfirmationService _confirmationService;
     private readonly ICategoryService _categoryService;
 
+    private List<ProductDto> _loadedProducts = new();
+    private List<CategoryDto> _loadedCategories = new();
+
     public ObservableCollection<CategoryDto> Categories { get; } = new();
 
     public ObservableCollection<ProductDto> Products { get; } = new();
+
+    public ObservableCollection<CategoryTreeItemViewModel> CategoryTree { get; } = new();
 
     [ObservableProperty]
     private string searchText = string.Empty;
@@ -53,6 +58,9 @@ public partial class ProductsViewModel : ObservableObject
     private int? selectedCategoryId;
 
     [ObservableProperty]
+    private int? selectedTreeCategoryId;
+
+    [ObservableProperty]
     private bool isEditing;
 
     [ObservableProperty]
@@ -63,6 +71,11 @@ public partial class ProductsViewModel : ObservableObject
     partial void OnIsEditingChanged(bool value)
     {
         OnPropertyChanged(nameof(IsCreating));
+    }
+
+    partial void OnSelectedTreeCategoryIdChanged(int? value)
+    {
+        ApplyProductFilters();
     }
 
     public ProductsViewModel(
@@ -95,28 +108,26 @@ public partial class ProductsViewModel : ObservableObject
         {
             await LoadCategoriesAsync();
 
-            var products = await _productService.GetAllAsync(SearchText);
+            _loadedProducts = (await _productService.GetAllAsync(SearchText))
+                .ToList();
 
-            Products.Clear();
-
-            foreach (var product in products)
-            {
-                Products.Add(product);
-            }
+            ApplyProductFilters();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            FeedbackMessage = "No se pudieron cargar los productos.";
+            FeedbackMessage = $"Error al cargar productos: {ex.Message}";
+            System.Diagnostics.Debug.WriteLine(ex.ToString());
         }
     }
 
     private async Task LoadCategoriesAsync(int? selectedCategoryId = null)
     {
-        var categories = await _categoryService.GetAllAsync();
+        _loadedCategories = (await _categoryService.GetAllAsync())
+            .ToList();
 
         Categories.Clear();
 
-        foreach (var category in categories)
+        foreach (var category in _loadedCategories)
         {
             Categories.Add(category);
         }
@@ -137,6 +148,126 @@ public partial class ProductsViewModel : ObservableObject
                 Categories.Add(historicalCategory);
             }
         }
+
+        BuildCategoryTree();
+    }
+
+
+    private void BuildCategoryTree()
+    {
+        CategoryTree.Clear();
+
+        var allProductsNode = new CategoryTreeItemViewModel
+        {
+            Id = 0,
+            Name = "Todos los productos"
+        };
+
+        CategoryTree.Add(allProductsNode);
+
+        // Agrupamos únicamente las categorías que tienen padre.
+        // Las categorías raíz tienen ParentCategoryId = null.
+        var categoriesByParent = _loadedCategories
+            .Where(c => c.ParentCategoryId.HasValue)
+            .GroupBy(c => c.ParentCategoryId!.Value)
+            .ToDictionary(
+                group => group.Key,
+                group => group.OrderBy(c => c.Name).ToList());
+
+        // Las categorías raíz se agregan directamente debajo
+        // de "Todos los productos".
+        var rootCategories = _loadedCategories
+            .Where(c => c.ParentCategoryId is null)
+            .OrderBy(c => c.Name);
+
+        void AddChildren(
+            ObservableCollection<CategoryTreeItemViewModel> target,
+            int parentId)
+        {
+            if (!categoriesByParent.TryGetValue(parentId, out var children))
+            {
+                return;
+            }
+
+            foreach (var category in children)
+            {
+                var node = new CategoryTreeItemViewModel
+                {
+                    Id = category.Id,
+                    Name = category.Name
+                };
+
+                target.Add(node);
+
+                AddChildren(node.Children, category.Id);
+            }
+        }
+
+        foreach (var category in rootCategories)
+        {
+            var node = new CategoryTreeItemViewModel
+            {
+                Id = category.Id,
+                Name = category.Name
+            };
+
+            allProductsNode.Children.Add(node);
+
+            AddChildren(node.Children, category.Id);
+        }
+    }
+
+
+    private void ApplyProductFilters()
+    {
+        IEnumerable<ProductDto> filteredProducts = _loadedProducts;
+
+        if (SelectedTreeCategoryId.HasValue)
+        {
+            var categoryIds = GetDescendantCategoryIds(
+                SelectedTreeCategoryId.Value);
+
+            filteredProducts = filteredProducts.Where(
+                p => p.CategoryId.HasValue &&
+                     categoryIds.Contains(p.CategoryId.Value));
+        }
+
+        Products.Clear();
+
+        foreach (var product in filteredProducts)
+        {
+            Products.Add(product);
+        }
+    }
+
+    private HashSet<int> GetDescendantCategoryIds(int categoryId)
+    {
+        var result = new HashSet<int> { categoryId };
+
+        var pendingIds = new Stack<int>();
+        pendingIds.Push(categoryId);
+
+        while (pendingIds.Count > 0)
+        {
+            var currentId = pendingIds.Pop();
+
+            foreach (var child in _loadedCategories.Where(
+                c => c.ParentCategoryId == currentId))
+            {
+                if (result.Add(child.Id))
+                {
+                    pendingIds.Push(child.Id);
+                }
+            }
+        }
+
+        return result;
+    }
+
+    [RelayCommand]
+    private void ShowAllProducts()
+    {
+        SelectedTreeCategoryId = null;
     }
 
     [RelayCommand]
