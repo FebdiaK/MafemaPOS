@@ -26,6 +26,14 @@ public partial class SalesHistoryViewModel : ObservableObject
 
     [ObservableProperty]
     private DateTime? toDate = DateTime.Today;
+    [ObservableProperty]
+    private decimal totalSalesAmount;
+
+    [ObservableProperty]
+    private decimal totalGrossProfit;
+
+    [ObservableProperty]
+    private int completedSalesCount;
 
     public SalesHistoryViewModel(ISaleService saleService)
     {
@@ -63,6 +71,14 @@ public partial class SalesHistoryViewModel : ObservableObject
             {
                 Sales.Add(sale);
             }
+
+            var completedSales = Sales
+                .Where(s => s.Status == MafemaPOS.Domain.Enums.SaleStatus.Completed)
+                .ToList();
+
+            TotalSalesAmount = completedSales.Sum(s => s.Total);
+            TotalGrossProfit = completedSales.Sum(s => s.GrossProfit);
+            CompletedSalesCount = completedSales.Count;
 
             SelectedSale = Sales.FirstOrDefault();
 

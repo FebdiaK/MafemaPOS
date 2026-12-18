@@ -162,7 +162,7 @@
         <!--  CONTENIDO  -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.35*" />
+                <ColumnDefinition Width="0.9*" />
                 <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="1*" />
             </Grid.ColumnDefinitions>
@@ -185,94 +185,149 @@
                     </Grid.RowDefinitions>
 
                     <!--  FILTROS  -->
-                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
 
-                        <TextBlock
-                            Margin="0,0,0,10"
-                            FontSize="17"
-                            FontWeight="SemiBold"
-                            Text="Ventas registradas" />
-
-                        <TextBlock
-                            Margin="0,0,0,7"
-                            FontSize="12"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="PERÍODO" />
-
-                        <WrapPanel Margin="0,0,0,12">
-                            <Button
-                                Margin="0,0,6,6"
-                                Command="{Binding ShowTodayCommand}"
-                                Content="Hoy"
-                                Style="{StaticResource DarkBtn}" />
-
-                            <Button
-                                Margin="0,0,6,6"
-                                Command="{Binding ShowYesterdayCommand}"
-                                Content="Ayer"
-                                Style="{StaticResource DarkBtn}" />
-
-                            <Button
-                                Margin="0,0,6,6"
-                                Command="{Binding ShowLast7DaysCommand}"
-                                Content="Últimos 7 días"
-                                Style="{StaticResource DarkBtn}" />
-
-                            <Button
-                                Margin="0,0,6,6"
-                                Command="{Binding ShowLast30DaysCommand}"
-                                Content="Últimos 30 días"
-                                Style="{StaticResource DarkBtn}" />
-
-                            <Button
-                                Margin="0,0,6,6"
-                                Command="{Binding ShowCurrentMonthCommand}"
-                                Content="Este mes"
-                                Style="{StaticResource DarkBtn}" />
-                        </WrapPanel>
-
-                        <TextBlock
-                            Margin="0,0,0,7"
-                            FontSize="12"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="RANGO PERSONALIZADO" />
-
-                        <Grid>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                        <!--  ENCABEZADO Y RESUMEN  -->
+                        <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.2*" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="12" />
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
+                            <TextBlock
+                                Grid.Column="0"
+                                VerticalAlignment="Center"
+                                FontSize="17"
+                                FontWeight="SemiBold"
+                                Text="Ventas registradas" />
+                            <!--  Total vendido  -->
+                            <StackPanel
+                                Grid.Column="1"
+                                Margin="8,0"
+                                VerticalAlignment="Center">
                                 <TextBlock
-                                    Margin="0,0,0,5"
-                                    FontSize="12"
+                                    FontSize="10"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="Desde" />
-
-                                <DatePicker SelectedDate="{Binding FromDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkDatePicker}" />
+                                    Text="TOTAL VENDIDO" />
+                                <TextBlock
+                                    FontSize="15"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding TotalSalesAmount, StringFormat={}{0:C2}}" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="2">
+                            <!--  Ganancia bruta  -->
+                            <StackPanel
+                                Grid.Column="2"
+                                Margin="8,0"
+                                VerticalAlignment="Center">
                                 <TextBlock
-                                    Margin="0,0,0,5"
-                                    FontSize="12"
+                                    FontSize="10"
                                     Foreground="{StaticResource TextMutedBrush}"
-                                    Text="Hasta" />
-
-                                <DatePicker SelectedDate="{Binding ToDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkDatePicker}" />
+                                    Text="GANANCIA BRUTA" />
+                                <TextBlock
+                                    FontSize="15"
+                                    FontWeight="SemiBold"
+                                    Foreground="#65C18C"
+                                    Text="{Binding TotalGrossProfit, StringFormat={}{0:C2}}" />
                             </StackPanel>
 
-                            <Button
+                            <!--  Cantidad de ventas  -->
+                            <StackPanel
                                 Grid.Column="3"
-                                Margin="10,18,0,0"
-                                VerticalAlignment="Bottom"
-                                Command="{Binding LoadSalesCommand}"
-                                Content="Filtrar"
-                                Style="{StaticResource PrimaryBtn}" />
+                                Margin="8,0"
+                                VerticalAlignment="Center">
+                                <TextBlock
+                                    FontSize="10"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="VENTAS" />
+                                <TextBlock
+                                    FontSize="15"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding CompletedSalesCount}" />
+                            </StackPanel>
                         </Grid>
+
+                        <Border
+                            Margin="0,0,0,10"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="0,0,0,1" />
+
+                        <WrapPanel VerticalAlignment="Bottom">
+
+                            <!--  PERÍODOS RÁPIDOS  -->
+                            <StackPanel Margin="0,0,20,10">
+                                <TextBlock
+                                    Margin="0,0,0,6"
+                                    FontSize="11"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="PERÍODO" />
+
+                                <WrapPanel>
+                                    <Button
+                                        Margin="0,0,6,0"
+                                        Command="{Binding ShowTodayCommand}"
+                                        Content="Hoy"
+                                        Style="{StaticResource DarkBtn}" />
+
+                                    <Button
+                                        Margin="0,0,6,0"
+                                        Command="{Binding ShowLast7DaysCommand}"
+                                        Content="7 días"
+                                        Style="{StaticResource DarkBtn}" />
+
+                                    <Button
+                                        Margin="0,0,6,0"
+                                        Command="{Binding ShowLast30DaysCommand}"
+                                        Content="30 días"
+                                        Style="{StaticResource DarkBtn}" />
+
+                                    <Button
+                                        Command="{Binding ShowCurrentMonthCommand}"
+                                        Content="Este mes"
+                                        Style="{StaticResource DarkBtn}" />
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!--  RANGO PERSONALIZADO  -->
+                            <StackPanel Margin="0,0,0,10" Orientation="Horizontal">
+
+                                <!--  DESDE  -->
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        FontSize="11"
+                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Text="DESDE" />
+
+                                    <DatePicker
+                                        Width="130"
+                                        SelectedDate="{Binding FromDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        Style="{StaticResource DarkDatePicker}" />
+                                </StackPanel>
+
+                                <!--  HASTA  -->
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock
+                                        Margin="0,0,0,6"
+                                        FontSize="11"
+                                        Foreground="{StaticResource TextMutedBrush}"
+                                        Text="HASTA" />
+
+                                    <DatePicker
+                                        Width="130"
+                                        SelectedDate="{Binding ToDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                        Style="{StaticResource DarkDatePicker}" />
+                                </StackPanel>
+
+                                <!--  BOTÓN FILTRAR  -->
+                                <Button
+                                    VerticalAlignment="Bottom"
+                                    Command="{Binding LoadSalesCommand}"
+                                    Content="Filtrar"
+                                    Style="{StaticResource PrimaryBtn}" />
+                            </StackPanel>
+                        </WrapPanel>
                     </StackPanel>
 
                     <!--  TABLA  -->
