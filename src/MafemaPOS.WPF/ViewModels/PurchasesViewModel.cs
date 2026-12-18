@@ -15,10 +15,16 @@ public partial class PurchasesViewModel : ObservableObject
     private readonly ISupplierService _supplierService;
     private readonly IProductService _productService;
 
+    private CancellationTokenSource? _searchCancellationTokenSource;
+    private int _productSearchVersion;
+    private bool _isProcessingBarcode;
+    private bool _suppressProductSearchTextChanged;
+
     public ObservableCollection<PurchaseDto> Purchases { get; } = new();
 
     public ObservableCollection<SupplierDto> Suppliers { get; } = new();
 
+    // Contiene solamente los resultados de la búsqueda actual.
     public ObservableCollection<ProductDto> Products { get; } = new();
 
     public ObservableCollection<PurchaseDetailDto> Details { get; } = new();
@@ -28,6 +34,12 @@ public partial class PurchasesViewModel : ObservableObject
 
     [ObservableProperty]
     private ProductDto? selectedProduct;
+
+    [ObservableProperty]
+    private string productSearchText = string.Empty;
+
+    [ObservableProperty]
+    private bool isProductSearchOpen;
 
     [ObservableProperty]
     private DateTime? receivedAt = DateTime.Today;
@@ -62,23 +74,14 @@ public partial class PurchasesViewModel : ObservableObject
         try
         {
             var suppliersTask = _supplierService.GetAllAsync();
-            var productsTask = _productService.GetAllAsync();
             var purchasesTask = _purchaseService.GetAllAsync();
 
-            await Task.WhenAll(
-                suppliersTask,
-                productsTask,
-                purchasesTask);
+            await Task.WhenAll(suppliersTask, purchasesTask);
 
             Suppliers.Clear();
 
             foreach (var supplier in suppliersTask.Result)
                 Suppliers.Add(supplier);
-
-            Products.Clear();
-
-            foreach (var product in productsTask.Result)
-                Products.Add(product);
 
             Purchases.Clear();
 
@@ -91,12 +94,168 @@ public partial class PurchasesViewModel : ObservableObject
         }
     }
 
+    // ==================================================
+    // BÚSQUEDA DE PRODUCTOS
+    // ==================================================
+
+    partial void OnProductSearchTextChanged(string value)
+    {
+        if (_suppressProductSearchTextChanged)
+            return;
+
+        if (SelectedProduct != null)
+            SelectedProduct = null;
+
+        _ = SearchProductsWithDebounceAsync(value);
+    }
+
     partial void OnSelectedProductChanged(ProductDto? value)
     {
         UnitCostPriceText = value?.CostPrice.ToString(
             "0.00",
             CultureInfo.CurrentCulture) ?? string.Empty;
+
+        if (value != null)
+        {
+            _suppressProductSearchTextChanged = true;
+            ProductSearchText = string.Empty;
+            _suppressProductSearchTextChanged = false;
+        }
+
+        IsProductSearchOpen = false;
     }
+
+    private async Task SearchProductsWithDebounceAsync(string searchText)
+    {
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource?.Dispose();
+        _searchCancellationTokenSource = null;
+
+        int requestVersion = ++_productSearchVersion;
+
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            Products.Clear();
+            IsProductSearchOpen = false;
+            return;
+        }
+
+        var cancellationTokenSource = new CancellationTokenSource();
+        _searchCancellationTokenSource = cancellationTokenSource;
+
+        try
+        {
+            await Task.Delay(250, cancellationTokenSource.Token);
+
+            var products = await _productService.GetAllAsync(
+                searchText.Trim(),
+                includeInactive: false,
+                searchMode: ProductSearchMode.All,
+                includeOutOfStock: true);
+
+            if (cancellationTokenSource.IsCancellationRequested ||
+                requestVersion != _productSearchVersion)
+            {
+                return;
+            }
+
+            Products.Clear();
+
+            foreach (var product in products)
+                Products.Add(product);
+
+            IsProductSearchOpen = Products.Count > 0;
+        }
+        catch (OperationCanceledException)
+        {
+            // Normal: el usuario siguió escribiendo.
+        }
+        catch (Exception)
+        {
+            if (!cancellationTokenSource.IsCancellationRequested &&
+                requestVersion == _productSearchVersion)
+            {
+                FeedbackMessage = "Ocurrió un error al buscar productos.";
+                IsProductSearchOpen = false;
+            }
+        }
+        finally
+        {
+            if (ReferenceEquals(
+                _searchCancellationTokenSource,
+                cancellationTokenSource))
+            {
+                _searchCancellationTokenSource = null;
+                cancellationTokenSource.Dispose();
+            }
+        }
+    }
+
+
+    [RelayCommand]
+    private async Task ProcessBarcodeAsync()
+    {
+        string barcode = ProductSearchText.Trim();
+
+        if (string.IsNullOrWhiteSpace(barcode) || _isProcessingBarcode)
+            return;
+
+        _isProcessingBarcode = true;
+
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource?.Dispose();
+        _searchCancellationTokenSource = null;
+
+        ++_productSearchVersion;
+
+        try
+        {
+            var products = await _productService.GetAllAsync(
+                barcode,
+                includeInactive: false,
+                searchMode: ProductSearchMode.Barcode,
+                includeOutOfStock: true);
+
+            var product = products.FirstOrDefault(p =>
+                string.Equals(
+                    p.Barcode,
+                    barcode,
+                    StringComparison.OrdinalIgnoreCase));
+
+            if (product == null)
+            {
+                FeedbackMessage =
+                    $"No se encontró ningún producto con el código '{barcode}'.";
+
+                return;
+            }
+
+            SelectedProduct = product;
+
+            _suppressProductSearchTextChanged = true;
+            ProductSearchText = string.Empty;
+            _suppressProductSearchTextChanged = false;
+
+            Products.Clear();
+            IsProductSearchOpen = false;
+
+            FeedbackMessage =
+                $"Producto identificado: {product.Name}. Revisá la cantidad y el costo.";
+        }
+        catch (Exception)
+        {
+            FeedbackMessage =
+                "Ocurrió un error al procesar el código de barras.";
+        }
+        finally
+        {
+            _isProcessingBarcode = false;
+        }
+    }
+
+    // ==================================================
+    // DETALLES DE COMPRA
+    // ==================================================
 
     [RelayCommand]
     private void AddDetail()
@@ -162,6 +321,7 @@ public partial class PurchasesViewModel : ObservableObject
         RecalculateTotal();
 
         SelectedProduct = null;
+        ProductSearchText = string.Empty;
         QuantityText = "1";
         UnitCostPriceText = string.Empty;
         FeedbackMessage = string.Empty;
@@ -176,6 +336,10 @@ public partial class PurchasesViewModel : ObservableObject
         Details.Remove(detail);
         RecalculateTotal();
     }
+
+    // ==================================================
+    // REGISTRO DE COMPRA
+    // ==================================================
 
     [RelayCommand]
     private async Task SaveAsync()
@@ -224,15 +388,24 @@ public partial class PurchasesViewModel : ObservableObject
         }
     }
 
+    // ==================================================
+    // LIMPIEZA
+    // ==================================================
+
     [RelayCommand]
     private void ClearForm()
     {
         SelectedSupplierId = null;
         SelectedProduct = null;
+        ProductSearchText = string.Empty;
+
         ReceivedAt = DateTime.Today;
         QuantityText = "1";
         UnitCostPriceText = string.Empty;
         Notes = string.Empty;
+
+        Products.Clear();
+        IsProductSearchOpen = false;
 
         Details.Clear();
         RecalculateTotal();
@@ -241,5 +414,25 @@ public partial class PurchasesViewModel : ObservableObject
     private void RecalculateTotal()
     {
         Total = Details.Sum(d => d.Subtotal);
+    }
+
+    [RelayCommand]
+    private void ClearProductSearch()
+    {
+        _searchCancellationTokenSource?.Cancel();
+        _searchCancellationTokenSource?.Dispose();
+        _searchCancellationTokenSource = null;
+
+        ++_productSearchVersion;
+
+        _suppressProductSearchTextChanged = true;
+        ProductSearchText = string.Empty;
+        _suppressProductSearchTextChanged = false;
+
+        SelectedProduct = null;
+        UnitCostPriceText = string.Empty;
+
+        Products.Clear();
+        IsProductSearchOpen = false;
     }
 }

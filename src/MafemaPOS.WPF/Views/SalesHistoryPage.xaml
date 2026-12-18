@@ -67,7 +67,7 @@
         </Style>
 
         <Style x:Key="DarkDatePicker" TargetType="DatePicker">
-            <Setter Property="Foreground" Value="#F3F4F6" />
+            <Setter Property="Foreground" Value="Black" />
             <Setter Property="Background" Value="#25282C" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="1" />
