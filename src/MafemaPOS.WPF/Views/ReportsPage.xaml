@@ -782,126 +782,246 @@
                 <TabItem Header="Ventas">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="16">
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="Ventas por día" />
 
-                            <ItemsControl ItemsSource="{Binding SalesChartItems}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,4">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="55" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="110" />
-                                            </Grid.ColumnDefinitions>
+                            <!--  INDICADORES PRINCIPALES  -->
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="Rendimiento de ventas" />
 
-                                            <TextBlock VerticalAlignment="Center" Text="{Binding Label}" />
+                            <UniformGrid Margin="0,0,0,20" Columns="4">
 
-                                            <ProgressBar
-                                                Grid.Column="1"
-                                                Height="18"
-                                                VerticalAlignment="Center"
-                                                Background="#141618"
-                                                Foreground="{StaticResource AccentBlueBrush}"
-                                                Maximum="100"
-                                                Value="{Binding Percentage}" />
+                                <!--  Ventas totales  -->
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="16"
+                                    Background="#202B35"
+                                    BorderBrush="#28506B"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <StackPanel>
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#93C5FD"
+                                            Text="VENTAS TOTALES" />
 
-                                            <TextBlock
-                                                Grid.Column="2"
-                                                Margin="8,0,0,0"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
-                                                Text="{Binding Value, StringFormat={}{0:C2}}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                        <TextBlock
+                                            Margin="0,9,0,0"
+                                            FontSize="22"
+                                            FontWeight="Bold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.TotalSales, StringFormat={}{0:C2}}" />
+                                    </StackPanel>
+                                </Border>
 
+                                <!--  Operaciones  -->
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="16"
+                                    Background="#252A32"
+                                    BorderBrush="#414B5A"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <StackPanel>
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#A5B4FC"
+                                            Text="OPERACIONES" />
+
+                                        <TextBlock
+                                            Margin="0,9,0,0"
+                                            FontSize="22"
+                                            FontWeight="Bold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.SalesCount}" />
+
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            FontSize="11"
+                                            Foreground="#9CA3AF"
+                                            Text="Ventas completadas" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!--  Ticket promedio  -->
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="16"
+                                    Background="#30291F"
+                                    BorderBrush="#66502D"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <StackPanel>
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#FBBF24"
+                                            Text="TICKET PROMEDIO" />
+
+                                        <TextBlock
+                                            Margin="0,9,0,0"
+                                            FontSize="22"
+                                            FontWeight="Bold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.AverageTicket, StringFormat={}{0:C2}}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!--  Ganancia bruta  -->
+                                <Border
+                                    Padding="16"
+                                    Background="#1F3029"
+                                    BorderBrush="#315D43"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <StackPanel>
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#4ADE80"
+                                            Text="GANANCIA BRUTA" />
+
+                                        <TextBlock
+                                            Margin="0,9,0,0"
+                                            FontSize="22"
+                                            FontWeight="Bold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.GrossProfit, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            FontSize="11"
+                                            Foreground="#9CA3AF"
+                                            Text="Según costo FIFO" />
+                                    </StackPanel>
+                                </Border>
+
+                            </UniformGrid>
+
+                            <!--  MEDIOS DE PAGO  -->
                             <TextBlock
-                                Margin="0,24,0,10"
+                                Margin="0,0,0,10"
                                 Style="{StaticResource SectionTitle}"
                                 Text="Medios de pago" />
 
-                            <DataGrid
-                                MaxHeight="220"
-                                ItemsSource="{Binding SalesReport.PaymentMethods}"
-                                Style="{StaticResource ReportDataGrid}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn
-                                        Width="*"
-                                        Binding="{Binding Method}"
-                                        Header="Método" />
-                                    <DataGridTextColumn
-                                        Width="120"
-                                        Binding="{Binding PaymentCount}"
-                                        Header="Cantidad" />
-                                    <DataGridTextColumn
-                                        Width="180"
-                                        Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
-                                        Header="Total" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <Border
+                                Margin="0,0,0,20"
+                                Padding="14"
+                                Background="{StaticResource BgPanelBrush}"
+                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
 
+                                <DataGrid
+                                    MaxHeight="220"
+                                    ItemsSource="{Binding SalesReport.PaymentMethods}"
+                                    Style="{StaticResource ReportDataGrid}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="*"
+                                            Binding="{Binding Method}"
+                                            Header="Método de pago" />
+
+                                        <DataGridTextColumn
+                                            Width="150"
+                                            Binding="{Binding PaymentCount}"
+                                            Header="Operaciones" />
+
+                                        <DataGridTextColumn
+                                            Width="190"
+                                            Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
+                                            Header="Importe total" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <!--  PRODUCTOS MÁS VENDIDOS  -->
                             <TextBlock
-                                Margin="0,24,0,10"
+                                Margin="0,0,0,10"
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos más vendidos" />
 
-                            <DataGrid
-                                MaxHeight="260"
-                                ItemsSource="{Binding SalesReport.TopProducts}"
-                                Style="{StaticResource ReportDataGrid}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn
-                                        Width="2*"
-                                        Binding="{Binding ProductName}"
-                                        Header="Producto" />
-                                    <DataGridTextColumn
-                                        Width="120"
-                                        Binding="{Binding QuantitySold}"
-                                        Header="Cantidad" />
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding Revenue, StringFormat={}{0:C2}}"
-                                        Header="Facturación" />
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding CostOfGoodsSold, StringFormat={}{0:C2}}"
-                                        Header="Costo FIFO" />
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding GrossProfit, StringFormat={}{0:C2}}"
-                                        Header="Ganancia bruta" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <Border
+                                Margin="0,0,0,20"
+                                Padding="14"
+                                Background="{StaticResource BgPanelBrush}"
+                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
 
+                                <DataGrid
+                                    MaxHeight="300"
+                                    ItemsSource="{Binding SalesReport.TopProducts}"
+                                    Style="{StaticResource ReportDataGrid}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="2*"
+                                            Binding="{Binding ProductName}"
+                                            Header="Producto" />
+
+                                        <DataGridTextColumn
+                                            Width="110"
+                                            Binding="{Binding QuantitySold}"
+                                            Header="Unidades" />
+
+                                        <DataGridTextColumn
+                                            Width="155"
+                                            Binding="{Binding Revenue, StringFormat={}{0:C2}}"
+                                            Header="Facturación" />
+
+                                        <DataGridTextColumn
+                                            Width="145"
+                                            Binding="{Binding CostOfGoodsSold, StringFormat={}{0:C2}}"
+                                            Header="Costo FIFO" />
+
+                                        <DataGridTextColumn
+                                            Width="155"
+                                            Binding="{Binding GrossProfit, StringFormat={}{0:C2}}"
+                                            Header="Ganancia bruta" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
+                            <!--  PRODUCTOS MÁS RENTABLES  -->
                             <TextBlock
-                                Margin="0,24,0,10"
+                                Margin="0,0,0,10"
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos más rentables" />
 
-                            <DataGrid
-                                MaxHeight="260"
-                                ItemsSource="{Binding SalesReport.MostProfitableProducts}"
-                                Style="{StaticResource ReportDataGrid}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn
-                                        Width="2*"
-                                        Binding="{Binding ProductName}"
-                                        Header="Producto" />
-                                    <DataGridTextColumn
-                                        Width="120"
-                                        Binding="{Binding QuantitySold}"
-                                        Header="Cantidad" />
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding Revenue, StringFormat={}{0:C2}}"
-                                        Header="Facturación" />
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding GrossProfit, StringFormat={}{0:C2}}"
-                                        Header="Ganancia bruta" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <Border
+                                Padding="14"
+                                Background="{StaticResource BgPanelBrush}"
+                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6">
+
+                                <DataGrid
+                                    MaxHeight="300"
+                                    ItemsSource="{Binding SalesReport.MostProfitableProducts}"
+                                    Style="{StaticResource ReportDataGrid}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="2*"
+                                            Binding="{Binding ProductName}"
+                                            Header="Producto" />
+
+                                        <DataGridTextColumn
+                                            Width="110"
+                                            Binding="{Binding QuantitySold}"
+                                            Header="Unidades" />
+
+                                        <DataGridTextColumn
+                                            Width="155"
+                                            Binding="{Binding Revenue, StringFormat={}{0:C2}}"
+                                            Header="Facturación" />
+
+                                        <DataGridTextColumn
+                                            Width="155"
+                                            Binding="{Binding GrossProfit, StringFormat={}{0:C2}}"
+                                            Header="Ganancia bruta" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Border>
+
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
