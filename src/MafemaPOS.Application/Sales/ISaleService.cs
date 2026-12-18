@@ -2,8 +2,10 @@
 
 public interface ISaleService
 {
-    Task<IReadOnlyList<SaleDto>> GetAllAsync(
-        CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<SaleDto>> GetByDateRangeAsync(
+    DateTime fromDate,
+    DateTime toDate,
+    CancellationToken cancellationToken = default);
 
     Task<SaleCreationResult> RegisterAsync(
         SaleFormDto form,

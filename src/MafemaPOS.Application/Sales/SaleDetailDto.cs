@@ -8,4 +8,18 @@ public class SaleDetailDto
     public decimal UnitPrice { get; set; }
     public decimal UnitCostPrice { get; set; }
     public decimal Subtotal { get; set; }
+    public decimal UnitGrossProfit =>
+        decimal.Round(
+            UnitPrice - UnitCostPrice,
+            2,
+            MidpointRounding.AwayFromZero);
+
+    public decimal TotalCost =>
+        decimal.Round(
+            Quantity * UnitCostPrice,
+            2,
+            MidpointRounding.AwayFromZero);
+
+    public decimal GrossProfit =>
+        Subtotal - TotalCost;
 }

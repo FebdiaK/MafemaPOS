@@ -14,4 +14,12 @@ public class SaleDto
 
     public IReadOnlyList<SalePaymentDto> Payments { get; set; }
         = new List<SalePaymentDto>();
+    public decimal TotalQuantity =>
+        Details.Sum(d => d.Quantity);
+
+    public decimal TotalCost =>
+        Details.Sum(d => d.TotalCost);
+
+    public decimal GrossProfit =>
+        Details.Sum(d => d.GrossProfit);
 }

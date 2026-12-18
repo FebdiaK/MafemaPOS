@@ -12,10 +12,21 @@ public class SaleService : ISaleService
         _saleRepository = saleRepository;
     }
 
-    public async Task<IReadOnlyList<SaleDto>> GetAllAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<SaleDto>> GetByDateRangeAsync(
+    DateTime fromDate,
+    DateTime toDate,
+    CancellationToken cancellationToken = default)
     {
-        var sales = await _saleRepository.GetAllAsync(cancellationToken);
+        if (fromDate.Date > toDate.Date)
+        {
+            throw new ArgumentException(
+                "La fecha inicial no puede ser posterior a la fecha final.");
+        }
+
+        var sales = await _saleRepository.GetByDateRangeAsync(
+            fromDate,
+            toDate,
+            cancellationToken);
 
         return sales.Select(s => new SaleDto
         {

@@ -66,6 +66,15 @@
             <Setter Property="Foreground" Value="White" />
         </Style>
 
+        <Style x:Key="DarkDatePicker" TargetType="DatePicker">
+            <Setter Property="Foreground" Value="#F3F4F6" />
+            <Setter Property="Background" Value="#25282C" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Height" Value="34" />
+        </Style>
+
         <Style x:Key="DarkDataGridStyle" TargetType="DataGrid">
             <Setter Property="Background" Value="#1E2022" />
             <Setter Property="Foreground" Value="#F3F4F6" />
@@ -110,7 +119,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!--  ENCABEZADO CON BOTÓN VOLVER ARRIBA A LA IZQUIERDA  -->
+        <!--  ENCABEZADO  -->
         <Border
             Grid.Row="0"
             Margin="0,0,0,14"
@@ -119,6 +128,7 @@
             BorderBrush="{StaticResource BorderSubtleBrush}"
             BorderThickness="1"
             CornerRadius="4">
+
             <DockPanel LastChildFill="False">
                 <Button
                     Margin="0,0,16,0"
@@ -132,6 +142,7 @@
                         FontSize="22"
                         FontWeight="Bold"
                         Text="Historial de ventas" />
+
                     <TextBlock
                         Margin="0,2,0,0"
                         FontSize="12"
@@ -156,7 +167,7 @@
                 <ColumnDefinition Width="1*" />
             </Grid.ColumnDefinitions>
 
-            <!--  LISTADO DE VENTAS  -->
+            <!--  LISTADO Y FILTROS  -->
             <Border
                 Grid.Column="0"
                 Padding="14"
@@ -164,29 +175,119 @@
                 BorderBrush="{StaticResource BorderSubtleBrush}"
                 BorderThickness="1"
                 CornerRadius="4">
+
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock
-                        Margin="0,0,0,12"
-                        FontSize="17"
-                        FontWeight="SemiBold"
-                        Text="Ventas registradas" />
+                    <!--  FILTROS  -->
+                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
 
+                        <TextBlock
+                            Margin="0,0,0,10"
+                            FontSize="17"
+                            FontWeight="SemiBold"
+                            Text="Ventas registradas" />
+
+                        <TextBlock
+                            Margin="0,0,0,7"
+                            FontSize="12"
+                            Foreground="{StaticResource TextMutedBrush}"
+                            Text="PERÍODO" />
+
+                        <WrapPanel Margin="0,0,0,12">
+                            <Button
+                                Margin="0,0,6,6"
+                                Command="{Binding ShowTodayCommand}"
+                                Content="Hoy"
+                                Style="{StaticResource DarkBtn}" />
+
+                            <Button
+                                Margin="0,0,6,6"
+                                Command="{Binding ShowYesterdayCommand}"
+                                Content="Ayer"
+                                Style="{StaticResource DarkBtn}" />
+
+                            <Button
+                                Margin="0,0,6,6"
+                                Command="{Binding ShowLast7DaysCommand}"
+                                Content="Últimos 7 días"
+                                Style="{StaticResource DarkBtn}" />
+
+                            <Button
+                                Margin="0,0,6,6"
+                                Command="{Binding ShowLast30DaysCommand}"
+                                Content="Últimos 30 días"
+                                Style="{StaticResource DarkBtn}" />
+
+                            <Button
+                                Margin="0,0,6,6"
+                                Command="{Binding ShowCurrentMonthCommand}"
+                                Content="Este mes"
+                                Style="{StaticResource DarkBtn}" />
+                        </WrapPanel>
+
+                        <TextBlock
+                            Margin="0,0,0,7"
+                            FontSize="12"
+                            Foreground="{StaticResource TextMutedBrush}"
+                            Text="RANGO PERSONALIZADO" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock
+                                    Margin="0,0,0,5"
+                                    FontSize="12"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="Desde" />
+
+                                <DatePicker SelectedDate="{Binding FromDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkDatePicker}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock
+                                    Margin="0,0,0,5"
+                                    FontSize="12"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="Hasta" />
+
+                                <DatePicker SelectedDate="{Binding ToDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource DarkDatePicker}" />
+                            </StackPanel>
+
+                            <Button
+                                Grid.Column="3"
+                                Margin="10,18,0,0"
+                                VerticalAlignment="Bottom"
+                                Command="{Binding LoadSalesCommand}"
+                                Content="Filtrar"
+                                Style="{StaticResource PrimaryBtn}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <!--  TABLA  -->
                     <DataGrid
-                        Grid.Row="1"
+                        Grid.Row="2"
                         ItemsSource="{Binding Sales}"
                         SelectedItem="{Binding SelectedSale}"
                         SelectionMode="Single"
                         SelectionUnit="FullRow"
                         Style="{StaticResource DarkDataGridStyle}">
+
+
                         <DataGrid.Columns>
                             <DataGridTextColumn
-                                Width="55"
+                                Width="50"
                                 Binding="{Binding Id}"
                                 Header="N.º" />
 
@@ -198,17 +299,24 @@
                             <DataGridTextColumn
                                 Width="*"
                                 Binding="{Binding Total, StringFormat={}{0:C2}}"
-                                Header="Total" />
+                                Header="Total vendido" />
 
                             <DataGridTextColumn
                                 Width="*"
+                                Binding="{Binding GrossProfit, StringFormat={}{0:C2}}"
+                                Header="Ganancia" />
+
+                            <DataGridTextColumn
+                                Width="85"
                                 Binding="{Binding Status}"
                                 Header="Estado" />
                         </DataGrid.Columns>
+
                     </DataGrid>
 
+                    <!--  MENSAJE  -->
                     <TextBlock
-                        Grid.Row="2"
+                        Grid.Row="3"
                         Margin="0,10,0,0"
                         FontWeight="SemiBold"
                         Foreground="#93C5FD"
@@ -225,6 +333,7 @@
                 BorderBrush="{StaticResource BorderSubtleBrush}"
                 BorderThickness="1"
                 CornerRadius="4">
+
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -233,7 +342,8 @@
                     </Grid.RowDefinitions>
 
                     <!--  ENCABEZADO DEL DETALLE  -->
-                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
+
+                    <StackPanel Grid.Row="0" Margin="0,0,0,3">
                         <TextBlock
                             FontSize="19"
                             FontWeight="Bold"
@@ -248,10 +358,21 @@
                             Margin="0,3,0,0"
                             Foreground="{StaticResource TextMutedBrush}"
                             Text="{Binding SelectedSale.CreatedAt, StringFormat='Fecha: {0:dd/MM/yyyy HH:mm}'}" />
+
+                        <TextBlock
+                            Margin="0,3,0,0"
+                            Foreground="{StaticResource TextMutedBrush}"
+                            Text="{Binding SelectedSale.Status, StringFormat='Estado: {0}'}" />
+
+                        <TextBlock
+                            Margin="0,3,0,0"
+                            Foreground="{StaticResource TextMutedBrush}"
+                            Text="{Binding SelectedSale.TotalQuantity, StringFormat='Unidades vendidas: {0:N3}'}" />
                     </StackPanel>
 
+
                     <!--  PRODUCTOS  -->
-                    <Grid Grid.Row="1" Margin="0,0,0,14">
+                    <Grid Grid.Row="1" Margin="0,0,0,3">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -264,32 +385,56 @@
                             FontWeight="SemiBold"
                             Text="Productos" />
 
+
                         <DataGrid
                             Grid.Row="1"
+                            HorizontalScrollBarVisibility="Auto"
                             ItemsSource="{Binding SelectedSale.Details}"
                             Style="{StaticResource DarkDataGridStyle}">
+
                             <DataGrid.Columns>
                                 <DataGridTextColumn
-                                    Width="2*"
+                                    Width="150"
                                     Binding="{Binding ProductName}"
                                     Header="Producto" />
 
                                 <DataGridTextColumn
-                                    Width="*"
-                                    Binding="{Binding Quantity}"
+                                    Width="65"
+                                    Binding="{Binding Quantity, StringFormat={}{0:N3}}"
                                     Header="Cant." />
 
                                 <DataGridTextColumn
-                                    Width="*"
+                                    Width="95"
                                     Binding="{Binding UnitPrice, StringFormat={}{0:C2}}"
-                                    Header="P. unitario" />
+                                    Header="P. venta/u." />
 
                                 <DataGridTextColumn
-                                    Width="*"
+                                    Width="95"
+                                    Binding="{Binding UnitCostPrice, StringFormat={}{0:C2}}"
+                                    Header="Costo/u." />
+
+                                <DataGridTextColumn
+                                    Width="95"
+                                    Binding="{Binding UnitGrossProfit, StringFormat={}{0:C2}}"
+                                    Header="Ganancia/u." />
+
+                                <DataGridTextColumn
+                                    Width="100"
                                     Binding="{Binding Subtotal, StringFormat={}{0:C2}}"
-                                    Header="Subtotal" />
+                                    Header="Subtotal venta" />
+
+                                <DataGridTextColumn
+                                    Width="100"
+                                    Binding="{Binding TotalCost, StringFormat={}{0:C2}}"
+                                    Header="Costo total" />
+
+                                <DataGridTextColumn
+                                    Width="100"
+                                    Binding="{Binding GrossProfit, StringFormat={}{0:C2}}"
+                                    Header="Ganancia total" />
                             </DataGrid.Columns>
                         </DataGrid>
+
                     </Grid>
 
                     <!--  PAGOS Y TOTAL  -->
@@ -300,6 +445,8 @@
                         BorderBrush="{StaticResource BorderSubtleBrush}"
                         BorderThickness="1"
                         CornerRadius="4">
+
+
                         <StackPanel>
                             <TextBlock
                                 Margin="0,0,0,8"
@@ -333,26 +480,71 @@
                                 BorderBrush="{StaticResource BorderSubtleBrush}"
                                 BorderThickness="0,1,0,0" />
 
-                            <Grid>
+                            <!--  COSTO DE MERCADERÍA  -->
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Costo de mercadería" />
+
+                                <TextBlock
+                                    Grid.Column="1"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding SelectedSale.TotalCost, StringFormat={}{0:C2}}" />
+                            </Grid>
+
+                            <!--  TOTAL VENDIDO  -->
+                            <Grid Margin="0,2">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
                                 <TextBlock
-                                    VerticalAlignment="Center"
                                     FontSize="16"
                                     FontWeight="Bold"
-                                    Text="TOTAL" />
+                                    Text="TOTAL VENDIDO" />
 
                                 <TextBlock
                                     Grid.Column="1"
-                                    FontSize="24"
+                                    FontSize="20"
                                     FontWeight="Bold"
                                     Foreground="#93C5FD"
                                     Text="{Binding SelectedSale.Total, StringFormat={}{0:C2}}" />
                             </Grid>
+
+                            <!--  GANANCIA BRUTA  -->
+                            <Border
+                                Margin="0,3,0,0"
+                                Padding="10"
+                                Background="#1E3028"
+                                CornerRadius="3">
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="15"
+                                        FontWeight="Bold"
+                                        Foreground="#86EFAC"
+                                        Text="GANANCIA BRUTA" />
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        FontSize="21"
+                                        FontWeight="Bold"
+                                        Foreground="#86EFAC"
+                                        Text="{Binding SelectedSale.GrossProfit, StringFormat={}{0:C2}}" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
+
                     </Border>
                 </Grid>
             </Border>

@@ -16,14 +16,22 @@ public class SaleRepository : ISaleRepository
         _contextFactory = contextFactory;
     }
 
-    public async Task<IReadOnlyList<Sale>> GetAllAsync(
-        CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<Sale>> GetByDateRangeAsync(
+    DateTime fromDate,
+    DateTime toDate,
+    CancellationToken cancellationToken = default)
     {
         await using var context =
             await _contextFactory.CreateDbContextAsync(cancellationToken);
 
+        var startDate = fromDate.Date;
+        var endDateExclusive = toDate.Date.AddDays(1);
+
         return await context.Sales
             .AsNoTracking()
+            .Where(s =>
+                s.CreatedAt >= startDate &&
+                s.CreatedAt < endDateExclusive)
             .Include(s => s.Details)
             .Include(s => s.Payments)
             .OrderByDescending(s => s.CreatedAt)

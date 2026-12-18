@@ -5,7 +5,9 @@ namespace MafemaPOS.Application.Interfaces;
 
 public interface ISaleRepository
 {
-    Task<IReadOnlyList<Sale>> GetAllAsync(
+    Task<IReadOnlyList<Sale>> GetByDateRangeAsync(
+        DateTime fromDate,
+        DateTime toDate,
         CancellationToken cancellationToken = default);
 
     Task<SaleCreationResult> CreateAsync(
