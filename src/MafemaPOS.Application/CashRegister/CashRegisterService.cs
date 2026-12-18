@@ -24,9 +24,9 @@ public class CashRegisterService : ICashRegisterService
             return null;
 
         var cashFlow = await _repository.GetCashFlowAsync(
-            session.OpenedAt.Date,
-            DateTime.Today.AddDays(1),
-            cancellationToken);
+    session.OpenedAt,
+    DateTime.Now,
+    cancellationToken);
 
         return new CashRegisterCurrentDto
         {

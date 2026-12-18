@@ -250,12 +250,12 @@
             <!--  FORMULARIO  -->
             <Border
                 Grid.Column="0"
-                Padding="16"
+                Padding="10"
                 Background="{StaticResource BgCardBrush}"
                 BorderBrush="{StaticResource BorderSubtleBrush}"
                 BorderThickness="1"
                 CornerRadius="4">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Padding="4" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock
                             Margin="0,0,0,14"

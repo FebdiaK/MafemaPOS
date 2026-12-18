@@ -127,8 +127,8 @@ public class CashRegisterRepository : ICashRegisterRepository
 
             var cashFlow = await CalculateCashFlowAsync(
                 context,
-                session.OpenedAt.Date,
-                closedAt.Date.AddDays(1),
+                session.OpenedAt,
+                closedAt,
                 cancellationToken);
 
             decimal expectedCash = session.OpeningCash +

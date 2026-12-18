@@ -9,6 +9,7 @@
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
 
+        <!--  COLORES  -->
         <SolidColorBrush x:Key="BgPanelBrush" Color="#181A1C" />
         <SolidColorBrush x:Key="BgCardBrush" Color="#232629" />
         <SolidColorBrush x:Key="BgHeaderBrush" Color="#2B2E33" />
@@ -20,6 +21,7 @@
         <SolidColorBrush x:Key="AccentGreenBrush" Color="#2E7D32" />
         <SolidColorBrush x:Key="AccentRedBrush" Color="#C62828" />
 
+        <!--  BOTONES  -->
         <Style x:Key="DarkBtn" TargetType="Button">
             <Setter Property="Background" Value="{StaticResource SurfaceButtonBrush}" />
             <Setter Property="Foreground" Value="#F3F4F6" />
@@ -36,7 +38,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="3">
+                            CornerRadius="4">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
@@ -79,6 +81,17 @@
             <Setter Property="Foreground" Value="White" />
         </Style>
 
+        <Style
+            x:Key="ActionButton"
+            BasedOn="{StaticResource PrimaryBtn}"
+            TargetType="Button">
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="Margin" Value="0,16,0,0" />
+            <Setter Property="MinWidth" Value="150" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+
+        <!--  TEXTOS  -->
         <Style x:Key="SectionTitle" TargetType="TextBlock">
             <Setter Property="FontSize" Value="17" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -89,40 +102,33 @@
         <Style x:Key="FieldLabel" TargetType="TextBlock">
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-            <Setter Property="Margin" Value="0,8,0,4" />
+            <Setter Property="Margin" Value="0,10,0,5" />
         </Style>
 
+        <!--  INPUTS  -->
         <Style x:Key="Input" TargetType="TextBox">
             <Setter Property="Background" Value="#141618" />
             <Setter Property="Foreground" Value="#F3F4F6" />
             <Setter Property="CaretBrush" Value="#F3F4F6" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="8" />
+            <Setter Property="Padding" Value="9" />
             <Setter Property="FontSize" Value="14" />
         </Style>
 
-        <Style
-            x:Key="ActionButton"
-            BasedOn="{StaticResource PrimaryBtn}"
-            TargetType="Button">
-            <Setter Property="Padding" Value="16,9" />
-            <Setter Property="Margin" Value="0,14,0,0" />
-            <Setter Property="MinWidth" Value="140" />
-            <Setter Property="HorizontalAlignment" Value="Left" />
-        </Style>
-
+        <!--  PESTAÑAS  -->
         <Style TargetType="TabControl">
             <Setter Property="Background" Value="{StaticResource BgPanelBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="0" />
         </Style>
 
         <Style TargetType="TabItem">
             <Setter Property="Background" Value="#25282C" />
             <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="Padding" Value="18,11" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -133,14 +139,31 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="0,0,1,1">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                ContentSource="Header"
+                                RecognizesAccessKey="True" />
                         </Border>
+
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource BgCardBrush}" />
-                                <Setter TargetName="TabBorder" Property="BorderThickness" Value="0,2,1,0" />
                                 <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource AccentBlueBrush}" />
+                                <Setter TargetName="TabBorder" Property="BorderThickness" Value="0,2,1,0" />
                                 <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#30343A" />
+                            </Trigger>
+
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource BgCardBrush}" />
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -148,6 +171,7 @@
             </Setter>
         </Style>
 
+        <!--  DATAGRID  -->
         <Style x:Key="DarkDataGridStyle" TargetType="DataGrid">
             <Setter Property="Background" Value="#1E2022" />
             <Setter Property="Foreground" Value="#F3F4F6" />
@@ -156,26 +180,29 @@
             <Setter Property="GridLinesVisibility" Value="Horizontal" />
             <Setter Property="HorizontalGridLinesBrush" Value="#2E3237" />
             <Setter Property="RowBackground" Value="#181A1C" />
+            <Setter Property="AlternatingRowBackground" Value="#202326" />
             <Setter Property="HeadersVisibility" Value="Column" />
-            <Setter Property="ColumnHeaderHeight" Value="36" />
+            <Setter Property="ColumnHeaderHeight" Value="38" />
             <Setter Property="RowHeaderWidth" Value="0" />
             <Setter Property="AutoGenerateColumns" Value="False" />
             <Setter Property="CanUserAddRows" Value="False" />
             <Setter Property="CanUserDeleteRows" Value="False" />
             <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="CanUserResizeRows" Value="False" />
+            <Setter Property="SelectionMode" Value="Single" />
         </Style>
 
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="#2B2E33" />
             <Setter Property="Foreground" Value="#F3F4F6" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Padding" Value="8,6" />
             <Setter Property="BorderBrush" Value="#3A3E44" />
             <Setter Property="BorderThickness" Value="0,0,1,1" />
         </Style>
 
         <Style TargetType="DataGridCell">
-            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Padding" Value="7,5" />
             <Setter Property="BorderThickness" Value="0" />
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
@@ -184,7 +211,231 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <!--  PLANTILLA DE APERTURA  -->
+        <DataTemplate x:Key="ClosedCashTemplate">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SectionTitle}" Text="Apertura de caja" />
+
+                <TextBlock
+                    Margin="0,0,0,12"
+                    Foreground="{StaticResource TextMutedBrush}"
+                    Text="No hay ninguna caja abierta actualmente. Registrá el efectivo disponible para comenzar." />
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Efectivo inicial" />
+
+                <TextBox
+                    Width="260"
+                    HorizontalAlignment="Left"
+                    Style="{StaticResource Input}"
+                    Text="{Binding OpeningCash, UpdateSourceTrigger=LostFocus}" />
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Observaciones" />
+
+                <TextBox
+                    Height="85"
+                    AcceptsReturn="True"
+                    Style="{StaticResource Input}"
+                    Text="{Binding OpeningNotes, UpdateSourceTrigger=PropertyChanged}"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto" />
+
+                <Button
+                    Command="{Binding OpenCashRegisterCommand}"
+                    Content="Abrir caja"
+                    Style="{StaticResource ActionButton}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!--  PLANTILLA DE CAJA ABIERTA  -->
+        <DataTemplate x:Key="OpenCashTemplate">
+            <StackPanel>
+                <TextBlock Style="{StaticResource SectionTitle}" Text="Caja abierta" />
+
+                <!--  INFORMACIÓN DE APERTURA  -->
+                <Border
+                    Margin="0,0,0,18"
+                    Padding="16"
+                    Background="{StaticResource BgPanelBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Fecha de apertura" />
+                            <TextBlock
+                                Margin="0,5,0,0"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Text="{Binding CurrentSession.OpenedAt, StringFormat={}{0:dd/MM/yyyy HH:mm}}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Efectivo inicial" />
+                            <TextBlock
+                                Margin="0,5,0,0"
+                                FontSize="16"
+                                FontWeight="SemiBold"
+                                Text="{Binding CurrentSession.OpeningCash, StringFormat={}{0:C2}}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!--  RESUMEN  -->
+                <TextBlock Style="{StaticResource SectionTitle}" Text="Resumen de movimientos en efectivo" />
+
+                <Border
+                    Margin="0,0,0,18"
+                    Padding="16"
+                    Background="{StaticResource BgPanelBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock
+                            Grid.Row="0"
+                            Margin="0,7"
+                            Text="Ventas en efectivo" />
+                        <TextBlock
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Margin="12,7,0,7"
+                            FontWeight="SemiBold"
+                            Foreground="#4ADE80"
+                            Text="{Binding CurrentSession.CashSales, StringFormat={}{0:C2}}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Margin="0,7"
+                            Text="Otros ingresos" />
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Margin="12,7,0,7"
+                            FontWeight="SemiBold"
+                            Foreground="#4ADE80"
+                            Text="{Binding CurrentSession.OtherIncome, StringFormat={}{0:C2}}" />
+
+                        <TextBlock
+                            Grid.Row="2"
+                            Margin="0,7"
+                            Text="Gastos en efectivo" />
+                        <TextBlock
+                            Grid.Row="2"
+                            Grid.Column="1"
+                            Margin="12,7,0,7"
+                            FontWeight="SemiBold"
+                            Foreground="#F87171"
+                            Text="{Binding CurrentSession.Expenses, StringFormat={}{0:C2}}" />
+
+                        <TextBlock
+                            Grid.Row="3"
+                            Margin="0,7"
+                            Text="Pagos a proveedores en efectivo" />
+                        <TextBlock
+                            Grid.Row="3"
+                            Grid.Column="1"
+                            Margin="12,7,0,7"
+                            FontWeight="SemiBold"
+                            Foreground="#F87171"
+                            Text="{Binding CurrentSession.SupplierPayments, StringFormat={}{0:C2}}" />
+
+                        <TextBlock
+                            Grid.Row="4"
+                            Margin="0,7"
+                            Text="Retiros de efectivo" />
+                        <TextBlock
+                            Grid.Row="4"
+                            Grid.Column="1"
+                            Margin="12,7,0,7"
+                            FontWeight="SemiBold"
+                            Foreground="#FBBF24"
+                            Text="{Binding CurrentSession.Withdrawals, StringFormat={}{0:C2}}" />
+                    </Grid>
+                </Border>
+
+                <!--  EFECTIVO ESPERADO  -->
+                <Border
+                    Margin="0,0,0,20"
+                    Padding="17"
+                    Background="#172536"
+                    BorderBrush="{StaticResource AccentBlueBrush}"
+                    BorderThickness="1"
+                    CornerRadius="5">
+                    <StackPanel>
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Foreground="#93C5FD"
+                            Text="Efectivo esperado en caja" />
+                        <TextBlock
+                            Margin="0,6,0,0"
+                            FontSize="27"
+                            FontWeight="Bold"
+                            Foreground="White"
+                            Text="{Binding ExpectedCash, StringFormat={}{0:C2}}" />
+                    </StackPanel>
+                </Border>
+
+                <!--  ARQUEO  -->
+                <TextBlock Style="{StaticResource SectionTitle}" Text="Arqueo y cierre" />
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Efectivo contado" />
+
+                <TextBox
+                    Width="260"
+                    HorizontalAlignment="Left"
+                    Style="{StaticResource Input}"
+                    Text="{Binding CountedCash, UpdateSourceTrigger=LostFocus}" />
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Diferencia estimada (contado - esperado)" />
+
+                <TextBlock
+                    Margin="0,3,0,8"
+                    FontSize="21"
+                    FontWeight="Bold"
+                    Foreground="#93C5FD"
+                    Text="{Binding PreviewDifference, StringFormat={}{0:C2}}" />
+
+                <TextBlock Style="{StaticResource FieldLabel}" Text="Observaciones del cierre" />
+
+                <TextBox
+                    Height="75"
+                    AcceptsReturn="True"
+                    Style="{StaticResource Input}"
+                    Text="{Binding ClosingNotes, UpdateSourceTrigger=PropertyChanged}"
+                    TextWrapping="Wrap"
+                    VerticalScrollBarVisibility="Auto" />
+
+                <Button
+                    MinWidth="150"
+                    Margin="0,16,0,0"
+                    HorizontalAlignment="Left"
+                    Command="{Binding CloseCashRegisterCommand}"
+                    Content="Cerrar caja"
+                    Style="{StaticResource CloseCashBtn}" />
+            </StackPanel>
+        </DataTemplate>
     </Page.Resources>
+
+    <!--  ESTRUCTURA PRINCIPAL  -->
 
     <Grid Margin="16">
         <Grid.RowDefinitions>
@@ -193,18 +444,20 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!--  ENCABEZADO CON BOTÓN VOLVER ARRIBA A LA IZQUIERDA  -->
+        <!--  ENCABEZADO  -->
         <Border
             Grid.Row="0"
             Margin="0,0,0,14"
-            Padding="12,10"
+            Padding="14,12"
             Background="{StaticResource BgHeaderBrush}"
             BorderBrush="{StaticResource BorderSubtleBrush}"
             BorderThickness="1"
-            CornerRadius="4">
+            CornerRadius="5">
+
             <DockPanel LastChildFill="False">
+
                 <Button
-                    Margin="0,0,16,0"
+                    Margin="0,0,18,0"
                     Click="BackToSales_Click"
                     Content="← Volver a ventas"
                     DockPanel.Dock="Left"
@@ -215,11 +468,12 @@
                         FontSize="22"
                         FontWeight="Bold"
                         Text="Gestión de caja" />
+
                     <TextBlock
-                        Margin="0,2,0,0"
+                        Margin="0,3,0,0"
                         FontSize="12"
                         Foreground="{StaticResource TextMutedBrush}"
-                        Text="Controlá la apertura, movimientos en efectivo, arqueo y cierre." />
+                        Text="Apertura, control de efectivo, arqueo y cierre." />
                 </StackPanel>
 
                 <StackPanel
@@ -229,14 +483,12 @@
 
                     <Button
                         Margin="0,0,8,0"
-                        Padding="12,7"
                         Click="OpenCashMovements_Click"
                         Content="↕ Movimientos"
                         Style="{StaticResource DarkBtn}" />
 
                     <Button
                         Width="115"
-                        Padding="12,7"
                         Command="{Binding RefreshCommand}"
                         Content="↻ Actualizar"
                         Style="{StaticResource DarkBtn}" />
@@ -246,325 +498,159 @@
         </Border>
 
         <!--  CONTENIDO PRINCIPAL  -->
-        <TabControl Grid.Row="1" Background="{StaticResource BgCardBrush}">
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.1*" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
 
-            <!--  CAJA ACTUAL  -->
-            <TabItem Header="Caja actual">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <Grid Margin="18">
+            <!--  COLUMNA IZQUIERDA: CAJA ACTUAL  -->
+            <Border
+                Grid.Column="0"
+                Margin="0,0,8,0"
+                Padding="12"
+                Background="{StaticResource BgCardBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="5">
 
-                        <!--  APERTURA  -->
-                        <StackPanel>
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility" Value="Collapsed" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasOpenSession}" Value="False">
-                                            <Setter Property="Visibility" Value="Visible" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </StackPanel.Style>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="Apertura de caja" />
+                    <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                        <TextBlock
+                            FontSize="17"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Text="Caja actual" />
 
-                            <TextBlock
-                                Margin="0,0,0,15"
-                                Foreground="{StaticResource TextMutedBrush}"
-                                Text="No hay ninguna caja abierta actualmente." />
+                        <TextBlock
+                            Margin="0,3,0,0"
+                            FontSize="12"
+                            Foreground="{StaticResource TextMutedBrush}"
+                            Text="Estado de la sesión y control de efectivo." />
+                    </StackPanel>
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Efectivo inicial" />
-                            <TextBox
-                                Width="250"
-                                HorizontalAlignment="Left"
-                                Style="{StaticResource Input}"
-                                Text="{Binding OpeningCash, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F2}}" />
+                    <ScrollViewer
+                        Grid.Row="1"
+                        Padding="4"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
 
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Observaciones" />
-                            <TextBox
-                                Height="80"
-                                AcceptsReturn="True"
-                                Style="{StaticResource Input}"
-                                Text="{Binding OpeningNotes, UpdateSourceTrigger=PropertyChanged}"
-                                TextWrapping="Wrap"
-                                VerticalScrollBarVisibility="Auto" />
+                        <ContentControl Content="{Binding}">
+                            <ContentControl.Style>
+                                <Style TargetType="ContentControl">
+                                    <Setter Property="ContentTemplate" Value="{StaticResource ClosedCashTemplate}" />
 
-                            <Button
-                                Command="{Binding OpenCashRegisterCommand}"
-                                Content="Abrir caja"
-                                Style="{StaticResource ActionButton}" />
-                        </StackPanel>
-
-                        <!--  CAJA ABIERTA  -->
-                        <StackPanel>
-                            <StackPanel.Style>
-                                <Style TargetType="StackPanel">
-                                    <Setter Property="Visibility" Value="Collapsed" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding HasOpenSession}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Setter Property="ContentTemplate" Value="{StaticResource OpenCashTemplate}" />
                                         </DataTrigger>
                                     </Style.Triggers>
                                 </Style>
-                            </StackPanel.Style>
+                            </ContentControl.Style>
+                        </ContentControl>
 
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="Caja abierta" />
+                    </ScrollViewer>
+                </Grid>
+            </Border>
 
-                            <Border
-                                Margin="0,0,0,16"
-                                Padding="15"
-                                Background="{StaticResource BgPanelBrush}"
-                                BorderBrush="{StaticResource BorderSubtleBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
+            <!--  COLUMNA DERECHA: HISTORIAL  -->
+            <Border
+                Grid.Column="1"
+                Margin="8,0,0,0"
+                Padding="16"
+                Background="{StaticResource BgCardBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="5">
 
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Fecha de apertura" />
-                                        <TextBlock
-                                            Margin="0,3,0,0"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"
-                                            Text="{Binding CurrentSession.OpenedAt, StringFormat={}{0:dd/MM/yyyy HH:mm}}" />
-                                    </StackPanel>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Efectivo inicial" />
-                                        <TextBlock
-                                            Margin="0,3,0,0"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"
-                                            Text="{Binding CurrentSession.OpeningCash, StringFormat={}{0:C2}}" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,14">
 
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="Resumen de movimientos en efectivo" />
+                        <TextBlock
+                            FontSize="17"
+                            FontWeight="SemiBold"
+                            Foreground="White"
+                            Text="Historial de cajas" />
 
-                            <Border
-                                Margin="0,0,0,16"
-                                Padding="14,8"
-                                Background="{StaticResource BgPanelBrush}"
-                                BorderBrush="{StaticResource BorderSubtleBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
+                        <TextBlock
+                            Margin="0,3,0,0"
+                            FontSize="12"
+                            Foreground="{StaticResource TextMutedBrush}"
+                            Text="Consultá los arqueos y cierres anteriores." />
+                    </StackPanel>
 
-                                    <TextBlock
-                                        Grid.Row="0"
-                                        Grid.Column="0"
-                                        Margin="0,6"
-                                        Text="Ventas en efectivo" />
-                                    <TextBlock
-                                        Grid.Row="0"
-                                        Grid.Column="1"
-                                        Margin="0,6"
-                                        HorizontalAlignment="Right"
-                                        FontWeight="SemiBold"
-                                        Foreground="#4ADE80"
-                                        Text="{Binding CurrentSession.CashSales, StringFormat={}{0:C2}}" />
-
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        Grid.Column="0"
-                                        Margin="0,6"
-                                        Text="Otros ingresos" />
-                                    <TextBlock
-                                        Grid.Row="1"
-                                        Grid.Column="1"
-                                        Margin="0,6"
-                                        HorizontalAlignment="Right"
-                                        FontWeight="SemiBold"
-                                        Foreground="#4ADE80"
-                                        Text="{Binding CurrentSession.OtherIncome, StringFormat={}{0:C2}}" />
-
-                                    <TextBlock
-                                        Grid.Row="2"
-                                        Grid.Column="0"
-                                        Margin="0,6"
-                                        Text="Gastos en efectivo" />
-                                    <TextBlock
-                                        Grid.Row="2"
-                                        Grid.Column="1"
-                                        Margin="0,6"
-                                        HorizontalAlignment="Right"
-                                        FontWeight="SemiBold"
-                                        Foreground="#F87171"
-                                        Text="{Binding CurrentSession.Expenses, StringFormat={}{0:C2}}" />
-
-                                    <TextBlock
-                                        Grid.Row="3"
-                                        Grid.Column="0"
-                                        Margin="0,6"
-                                        Text="Pagos a proveedores en efectivo" />
-                                    <TextBlock
-                                        Grid.Row="3"
-                                        Grid.Column="1"
-                                        Margin="0,6"
-                                        HorizontalAlignment="Right"
-                                        FontWeight="SemiBold"
-                                        Foreground="#F87171"
-                                        Text="{Binding CurrentSession.SupplierPayments, StringFormat={}{0:C2}}" />
-
-                                    <TextBlock
-                                        Grid.Row="4"
-                                        Grid.Column="0"
-                                        Margin="0,6"
-                                        Text="Retiros de efectivo" />
-                                    <TextBlock
-                                        Grid.Row="4"
-                                        Grid.Column="1"
-                                        Margin="0,6"
-                                        HorizontalAlignment="Right"
-                                        FontWeight="SemiBold"
-                                        Foreground="#FBBF24"
-                                        Text="{Binding CurrentSession.Withdrawals, StringFormat={}{0:C2}}" />
-                                </Grid>
-                            </Border>
-
-                            <Border
-                                Margin="0,0,0,18"
-                                Padding="15"
-                                Background="#172536"
-                                BorderBrush="{StaticResource AccentBlueBrush}"
-                                BorderThickness="1"
-                                CornerRadius="4">
-                                <StackPanel>
-                                    <TextBlock
-                                        FontWeight="SemiBold"
-                                        Foreground="#93C5FD"
-                                        Text="Efectivo esperado en caja" />
-                                    <TextBlock
-                                        Margin="0,5,0,0"
-                                        FontSize="25"
-                                        FontWeight="Bold"
-                                        Foreground="White"
-                                        Text="{Binding ExpectedCash, StringFormat={}{0:C2}}" />
-                                </StackPanel>
-                            </Border>
-
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="Arqueo y cierre" />
-
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Efectivo contado" />
-                            <TextBox
-                                Width="250"
-                                HorizontalAlignment="Left"
-                                Style="{StaticResource Input}"
-                                Text="{Binding CountedCash, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:F2}}" />
-
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Diferencia estimada (contado - esperado)" />
-                            <TextBlock
-                                Margin="0,3,0,8"
-                                FontSize="20"
-                                FontWeight="Bold"
-                                Foreground="#93C5FD"
-                                Text="{Binding PreviewDifference, StringFormat={}{0:C2}}" />
-
-                            <TextBlock Style="{StaticResource FieldLabel}" Text="Observaciones del cierre" />
-                            <TextBox
-                                Height="75"
-                                AcceptsReturn="True"
-                                Style="{StaticResource Input}"
-                                Text="{Binding ClosingNotes, UpdateSourceTrigger=PropertyChanged}"
-                                TextWrapping="Wrap"
-                                VerticalScrollBarVisibility="Auto" />
-
-                            <Button
-                                Command="{Binding CloseCashRegisterCommand}"
-                                Content="Cerrar caja"
-                                Style="{StaticResource CloseCashBtn}">
-                                <Button.Margin>
-                                    <Thickness>0,14,0,0</Thickness>
-                                </Button.Margin>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-                </ScrollViewer>
-            </TabItem>
-
-            <!--  HISTORIAL  -->
-            <TabItem Header="Historial">
-                <Grid Margin="15">
                     <DataGrid
+                        Grid.Row="1"
                         ItemsSource="{Binding History}"
-                        SelectionMode="Single"
                         Style="{StaticResource DarkDataGridStyle}">
+
                         <DataGrid.Columns>
+
                             <DataGridTextColumn
-                                Width="*"
-                                Binding="{Binding OpenedAt, StringFormat={}{0:dd/MM/yyyy HH:mm}}"
+                                Width="1.2*"
+                                Binding="{Binding OpenedAt, StringFormat={}{0:dd/MM/yy HH:mm}}"
                                 Header="Apertura" />
 
                             <DataGridTextColumn
-                                Width="*"
-                                Binding="{Binding ClosedAt, StringFormat={}{0:dd/MM/yyyy HH:mm}}"
+                                Width="1.2*"
+                                Binding="{Binding ClosedAt, StringFormat={}{0:dd/MM/yy HH:mm}}"
                                 Header="Cierre" />
 
                             <DataGridTextColumn
-                                Width="*"
+                                Width="1*"
                                 Binding="{Binding OpeningCash, StringFormat={}{0:C2}}"
-                                Header="Efectivo inicial" />
+                                Header="Inicial" />
 
                             <DataGridTextColumn
-                                Width="*"
+                                Width="1*"
                                 Binding="{Binding ExpectedCash, StringFormat={}{0:C2}}"
                                 Header="Esperado" />
 
                             <DataGridTextColumn
-                                Width="*"
+                                Width="1*"
                                 Binding="{Binding CountedCash, StringFormat={}{0:C2}}"
                                 Header="Contado" />
 
                             <DataGridTextColumn
-                                Width="*"
+                                Width="1*"
                                 Binding="{Binding Difference, StringFormat={}{0:C2}}"
                                 Header="Diferencia" />
 
-                            <DataGridTextColumn
-                                Width="2*"
-                                Binding="{Binding OpeningNotes}"
-                                Header="Observaciones de apertura" />
-
-                            <DataGridTextColumn
-                                Width="2*"
-                                Binding="{Binding ClosingNotes}"
-                                Header="Observaciones de cierre" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
-            </TabItem>
-
-        </TabControl>
+            </Border>
+        </Grid>
 
         <!--  MENSAJES  -->
         <DockPanel Grid.Row="2" Margin="0,12,0,0">
+
             <TextBlock
                 VerticalAlignment="Center"
                 FontWeight="SemiBold"
                 Foreground="#93C5FD"
                 Text="{Binding FeedbackMessage}"
                 TextWrapping="Wrap" />
+
             <ProgressBar
                 Width="100"
                 Height="8"
+                Margin="12,0,0,0"
                 DockPanel.Dock="Right"
                 IsIndeterminate="True"
                 Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
         </DockPanel>
     </Grid>
+
 </Page>
