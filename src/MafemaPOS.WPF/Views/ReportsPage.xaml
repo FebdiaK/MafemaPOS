@@ -113,16 +113,48 @@
             </Style.Triggers>
         </Style>
 
+
         <Style TargetType="TabControl">
             <Setter Property="Background" Value="{StaticResource BgCardBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabControl">
+                        <Grid ClipToBounds="True">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <TabPanel
+                                Grid.Row="0"
+                                Margin="0,0,0,-1"
+                                IsItemsHost="True"
+                                KeyboardNavigation.TabIndex="1" />
+
+                            <Border
+                                Grid.Row="1"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                                <ContentPresenter
+                                    x:Name="PART_SelectedContentHost"
+                                    Margin="{TemplateBinding Padding}"
+                                    ContentSource="SelectedContent"
+                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="TabItem">
             <Setter Property="Background" Value="#25282C" />
             <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
-            <Setter Property="Padding" Value="18,10" />
+            <Setter Property="Padding" Value="20,12" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -134,8 +166,13 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{StaticResource BorderSubtleBrush}"
                             BorderThickness="0,0,1,1">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                ContentSource="Header"
+                                RecognizesAccessKey="True" />
                         </Border>
+
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="TabBorder" Property="Background" Value="{StaticResource BgCardBrush}" />
@@ -143,11 +180,16 @@
                                 <Setter TargetName="TabBorder" Property="BorderBrush" Value="{StaticResource AccentBlueBrush}" />
                                 <Setter Property="Foreground" Value="White" />
                             </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
 
         <Style x:Key="MetricCard" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource BgPanelBrush}" />
@@ -176,6 +218,23 @@
             <Setter Property="Foreground" Value="White" />
             <Setter Property="Margin" Value="0,0,0,12" />
         </Style>
+
+        <Style
+            x:Key="ReportDataGrid"
+            BasedOn="{StaticResource {x:Type DataGrid}}"
+            TargetType="DataGrid">
+
+            <EventSetter Event="PreviewMouseWheel" Handler="ReportDataGrid_PreviewMouseWheel" />
+
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+
+            <Setter Property="CanUserResizeRows" Value="False" />
+            <Setter Property="CanUserSortColumns" Value="True" />
+        </Style>
+
+
     </Page.Resources>
 
     <Grid Margin="16">
@@ -219,7 +278,6 @@
         <!--  FILTROS  -->
         <Border
             Grid.Row="1"
-            Margin="0,0,0,14"
             Padding="14,12"
             Background="{StaticResource BgCardBrush}"
             BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -307,7 +365,7 @@
 
             <TextBlock
                 Grid.Row="0"
-                Margin="0,0,0,10"
+                Margin="0,0,0,2"
                 FontWeight="SemiBold"
                 Foreground="#F87171"
                 Text="{Binding ErrorMessage}"
@@ -316,124 +374,409 @@
             <TabControl Grid.Row="1">
 
                 <!--  FINANZAS  -->
+
                 <TabItem Header="Resumen financiero">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="16">
+
+                            <!--  INDICADORES PRINCIPALES  -->
                             <TextBlock Style="{StaticResource SectionTitle}" Text="Resultado del período" />
 
-                            <UniformGrid Margin="0,0,0,8" Columns="4">
-                                <Border Style="{StaticResource MetricCard}">
-                                    <StackPanel>
-                                        <TextBlock Style="{StaticResource MetricLabel}" Text="Ventas totales" />
-                                        <TextBlock
-                                            Foreground="#4ADE80"
-                                            Style="{StaticResource MetricValue}"
-                                            Text="{Binding FinancialSummary.TotalSales, StringFormat={}{0:C2}}" />
-                                    </StackPanel>
-                                </Border>
+                            <UniformGrid Margin="0,0,0,16" Columns="4">
 
-                                <Border Style="{StaticResource MetricCard}">
+                                <!--  Ventas  -->
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="16"
+                                    Background="#202B35"
+                                    BorderBrush="#28506B"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
                                     <StackPanel>
-                                        <TextBlock Style="{StaticResource MetricLabel}" Text="Costo de mercadería (FIFO)" />
-                                        <TextBlock Style="{StaticResource MetricValue}" Text="{Binding FinancialSummary.CostOfGoodsSold, StringFormat={}{0:C2}}" />
-                                    </StackPanel>
-                                </Border>
-
-                                <Border Style="{StaticResource MetricCard}">
-                                    <StackPanel>
-                                        <TextBlock Style="{StaticResource MetricLabel}" Text="Ganancia bruta" />
                                         <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
                                             Foreground="#93C5FD"
-                                            Style="{StaticResource MetricValue}"
-                                            Text="{Binding FinancialSummary.GrossProfit, StringFormat={}{0:C2}}" />
+                                            Text="VENTAS TOTALES" />
+
+                                        <TextBlock
+                                            Margin="0,9,0,0"
+                                            FontSize="23"
+                                            FontWeight="Bold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.TotalSales, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="#9CA3AF"
+                                            Text="{Binding FinancialSummary.SalesCount, StringFormat={}{0} ventas}" />
                                     </StackPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource MetricCard}">
+                                <!--  Costo FIFO  -->
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="16"
+                                    Background="#30291F"
+                                    BorderBrush="#66502D"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
                                     <StackPanel>
-                                        <TextBlock Style="{StaticResource MetricLabel}" Text="Resultado operativo" />
                                         <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
                                             Foreground="#FBBF24"
-                                            Style="{StaticResource MetricValue}"
-                                            Text="{Binding FinancialSummary.OperatingResult, StringFormat={}{0:C2}}" />
+                                            Text="COSTO DE MERCADERÍA" />
+
+                                        <TextBlock
+                                            Margin="0,9,0,0"
+                                            FontSize="23"
+                                            FontWeight="Bold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.CostOfGoodsSold, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="#9CA3AF"
+                                            Text="Costo calculado por FIFO" />
                                     </StackPanel>
                                 </Border>
+
+                                <!--  Ganancia bruta  -->
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="16"
+                                    Background="#1F3029"
+                                    BorderBrush="#315D43"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <StackPanel>
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#4ADE80"
+                                            Text="GANANCIA BRUTA" />
+
+                                        <TextBlock
+                                            Margin="0,9,0,0"
+                                            FontSize="23"
+                                            FontWeight="Bold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.GrossProfit, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="#9CA3AF"
+                                            Text="Ventas menos costo FIFO" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!--  Resultado operativo  -->
+                                <Border
+                                    Padding="16"
+                                    Background="#292638"
+                                    BorderBrush="#51456D"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+                                    <StackPanel>
+                                        <TextBlock
+                                            FontSize="12"
+                                            FontWeight="SemiBold"
+                                            Foreground="#C4B5FD"
+                                            Text="RESULTADO OPERATIVO" />
+
+                                        <TextBlock
+                                            Margin="0,9,0,0"
+                                            FontSize="23"
+                                            FontWeight="Bold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.OperatingResult, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="#9CA3AF"
+                                            Text="Después de gastos operativos" />
+                                    </StackPanel>
+                                </Border>
+
                             </UniformGrid>
 
-                            <TextBlock
-                                Margin="0,12,0,10"
-                                Style="{StaticResource SectionTitle}"
-                                Text="Detalle financiero" />
-
+                            <!--  RESERVA PARA REPOSICIÓN  -->
                             <Border
-                                Padding="16"
-                                Background="{StaticResource BgPanelBrush}"
-                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                Margin="0,0,0,20"
+                                Padding="18"
+                                Background="#252A25"
+                                BorderBrush="#426044"
                                 BorderThickness="1"
-                                CornerRadius="4">
+                                CornerRadius="6">
+
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Cantidad de ventas" />
+                                    <StackPanel VerticalAlignment="Center">
                                         <TextBlock
-                                            Margin="0,3,0,12"
-                                            FontSize="18"
+                                            FontSize="14"
                                             FontWeight="SemiBold"
-                                            Text="{Binding FinancialSummary.SalesCount}" />
+                                            Foreground="#86EFAC"
+                                            Text="Reserva estimada para reposición" />
 
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Ventas en efectivo" />
                                         <TextBlock
-                                            Margin="0,3,0,12"
-                                            FontSize="16"
-                                            Text="{Binding FinancialSummary.CashSales, StringFormat={}{0:C2}}" />
-
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Ventas por transferencia" />
-                                        <TextBlock
-                                            Margin="0,3,0,12"
-                                            FontSize="16"
-                                            Text="{Binding FinancialSummary.TransferSales, StringFormat={}{0:C2}}" />
-
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Ventas por otros medios" />
-                                        <TextBlock FontSize="16" Text="{Binding FinancialSummary.OtherSales, StringFormat={}{0:C2}}" />
+                                            Margin="0,6,20,0"
+                                            FontSize="12"
+                                            Foreground="#A7B0A8"
+                                            Text="Importe equivalente al costo FIFO de la mercadería vendida durante el período. Es una referencia para planificar las próximas compras."
+                                            TextWrapping="Wrap" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Gastos operativos" />
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
                                         <TextBlock
-                                            Margin="0,3,0,12"
-                                            FontSize="16"
-                                            Text="{Binding FinancialSummary.OperatingExpenses, StringFormat={}{0:C2}}" />
-
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Otros ingresos" />
+                                            FontSize="25"
+                                            FontWeight="Bold"
+                                            Foreground="#4ADE80"
+                                            Text="{Binding FinancialSummary.CostOfGoodsSold, StringFormat={}{0:C2}}" />
                                         <TextBlock
-                                            Margin="0,3,0,12"
-                                            FontSize="16"
-                                            Text="{Binding FinancialSummary.OtherIncome, StringFormat={}{0:C2}}" />
-
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Retiros" />
-                                        <TextBlock
-                                            Margin="0,3,0,12"
-                                            FontSize="16"
-                                            Text="{Binding FinancialSummary.Withdrawals, StringFormat={}{0:C2}}" />
-
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Pagos a proveedores" />
-                                        <TextBlock
-                                            Margin="0,3,0,12"
-                                            FontSize="16"
-                                            Text="{Binding FinancialSummary.SupplierPayments, StringFormat={}{0:C2}}" />
-
-                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Ticket promedio" />
-                                        <TextBlock FontSize="16" Text="{Binding FinancialSummary.AverageTicket, StringFormat={}{0:C2}}" />
+                                            HorizontalAlignment="Right"
+                                            FontSize="10"
+                                            Foreground="#9CA3AF"
+                                            Text="A RECUPERAR EN VENTAS" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
+
+                            <!--  DETALLE FINANCIERO  -->
+                            <TextBlock
+                                Margin="0,0,0,10"
+                                Style="{StaticResource SectionTitle}"
+                                Text="Detalle financiero" />
+
+                            <UniformGrid Columns="3">
+
+                                <!--  Ventas y cobros  -->
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="16"
+                                    Background="{StaticResource BgPanelBrush}"
+                                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="0,0,0,14"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="#93C5FD"
+                                            Text="VENTAS Y COBROS" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Cantidad de ventas" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="17"
+                                            FontWeight="SemiBold"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.SalesCount}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Efectivo" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.CashSales, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Transferencias" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.TransferSales, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Otros medios" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.OtherSales, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Ticket promedio" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            FontSize="17"
+                                            FontWeight="SemiBold"
+                                            Foreground="#93C5FD"
+                                            Text="{Binding FinancialSummary.AverageTicket, StringFormat={}{0:C2}}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!--  Rentabilidad  -->
+                                <Border
+                                    Margin="0,0,8,0"
+                                    Padding="16"
+                                    Background="{StaticResource BgPanelBrush}"
+                                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="0,0,0,14"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="#4ADE80"
+                                            Text="RENTABILIDAD" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Ventas totales" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.TotalSales, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Costo de mercadería FIFO" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#FBBF24"
+                                            Text="{Binding FinancialSummary.CostOfGoodsSold, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Ganancia bruta" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            FontWeight="SemiBold"
+                                            Foreground="#4ADE80"
+                                            Text="{Binding FinancialSummary.GrossProfit, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Gastos operativos" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#FBBF24"
+                                            Text="{Binding FinancialSummary.OperatingExpenses, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Resultado operativo" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,0"
+                                            FontSize="17"
+                                            FontWeight="SemiBold"
+                                            Foreground="#C4B5FD"
+                                            Text="{Binding FinancialSummary.OperatingResult, StringFormat={}{0:C2}}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!--  Movimientos de dinero  -->
+                                <Border
+                                    Padding="16"
+                                    Background="{StaticResource BgPanelBrush}"
+                                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6">
+
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="0,0,0,14"
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="#FBBF24"
+                                            Text="MOVIMIENTOS DE DINERO" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Otros ingresos" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#4ADE80"
+                                            Text="{Binding FinancialSummary.OtherIncome, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Retiros de caja" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.Withdrawals, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Pagos a proveedores" />
+
+                                        <TextBlock
+                                            Margin="0,3,0,12"
+                                            FontSize="15"
+                                            Foreground="#F3F4F6"
+                                            Text="{Binding FinancialSummary.SupplierPayments, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,8,0,0"
+                                            FontSize="10"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Estos importes representan movimientos de caja. No se descuentan directamente del resultado operativo."
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+
+                            </UniformGrid>
+
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
+
 
                 <!--  VENTAS  -->
                 <TabItem Header="Ventas">
@@ -478,7 +821,10 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Medios de pago" />
 
-                            <DataGrid MaxHeight="220" ItemsSource="{Binding SalesReport.PaymentMethods}">
+                            <DataGrid
+                                MaxHeight="220"
+                                ItemsSource="{Binding SalesReport.PaymentMethods}"
+                                Style="{StaticResource ReportDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="*"
@@ -500,7 +846,10 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos más vendidos" />
 
-                            <DataGrid MaxHeight="260" ItemsSource="{Binding SalesReport.TopProducts}">
+                            <DataGrid
+                                MaxHeight="260"
+                                ItemsSource="{Binding SalesReport.TopProducts}"
+                                Style="{StaticResource ReportDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="2*"
@@ -530,7 +879,10 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos más rentables" />
 
-                            <DataGrid MaxHeight="260" ItemsSource="{Binding SalesReport.MostProfitableProducts}">
+                            <DataGrid
+                                MaxHeight="260"
+                                ItemsSource="{Binding SalesReport.MostProfitableProducts}"
+                                Style="{StaticResource ReportDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="2*"
@@ -638,7 +990,10 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Detalle de gastos" />
 
-                            <DataGrid MaxHeight="230" ItemsSource="{Binding MovementsReport.ExpensesByCategory}">
+                            <DataGrid
+                                MaxHeight="230"
+                                ItemsSource="{Binding MovementsReport.ExpensesByCategory}"
+                                Style="{StaticResource ReportDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="*"
@@ -660,7 +1015,10 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Pagos a proveedores por método" />
 
-                            <DataGrid MaxHeight="180" ItemsSource="{Binding MovementsReport.SupplierPaymentsByMethod}">
+                            <DataGrid
+                                MaxHeight="180"
+                                ItemsSource="{Binding MovementsReport.SupplierPaymentsByMethod}"
+                                Style="{StaticResource ReportDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="*"
@@ -724,7 +1082,10 @@
 
                             <TextBlock Style="{StaticResource SectionTitle}" Text="Productos con bajo stock" />
 
-                            <DataGrid MaxHeight="250" ItemsSource="{Binding InventoryReport.LowStockProducts}">
+                            <DataGrid
+                                MaxHeight="250"
+                                ItemsSource="{Binding InventoryReport.LowStockProducts}"
+                                Style="{StaticResource ReportDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="2*"
@@ -750,7 +1111,10 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Valuación del inventario por producto" />
 
-                            <DataGrid MaxHeight="300" ItemsSource="{Binding InventoryReport.InventoryValuation}">
+                            <DataGrid
+                                MaxHeight="300"
+                                ItemsSource="{Binding InventoryReport.InventoryValuation}"
+                                Style="{StaticResource ReportDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="2*"
@@ -772,7 +1136,10 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos con mejores márgenes actuales" />
 
-                            <DataGrid MaxHeight="280" ItemsSource="{Binding InventoryReport.BestMarginProducts}">
+                            <DataGrid
+                                MaxHeight="280"
+                                ItemsSource="{Binding InventoryReport.BestMarginProducts}"
+                                Style="{StaticResource ReportDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="2*"
