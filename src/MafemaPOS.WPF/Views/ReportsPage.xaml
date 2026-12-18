@@ -1030,130 +1030,211 @@
                 <TabItem Header="Movimientos">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="16">
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="Resumen de movimientos" />
 
+                            <!--  ENCABEZADO  -->
+                            <TextBlock
+                                Margin="0,0,0,14"
+                                Style="{StaticResource SectionTitle}"
+                                Text="Resumen de movimientos" />
+
+                            <!--  INDICADORES PRINCIPALES  -->
                             <UniformGrid Margin="0,0,0,16" Columns="4">
+
                                 <Border Style="{StaticResource MetricCard}">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource MetricLabel}" Text="Gastos operativos" />
+
                                         <TextBlock
                                             Foreground="#F87171"
                                             Style="{StaticResource MetricValue}"
                                             Text="{Binding MovementsReport.TotalExpenses, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="{Binding MovementsReport.ExpenseCount, StringFormat={}{0} movimientos}" />
                                     </StackPanel>
                                 </Border>
 
                                 <Border Style="{StaticResource MetricCard}">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource MetricLabel}" Text="Otros ingresos" />
+
                                         <TextBlock
                                             Foreground="#4ADE80"
                                             Style="{StaticResource MetricValue}"
                                             Text="{Binding MovementsReport.OtherIncome, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="{Binding MovementsReport.OtherIncomeCount, StringFormat={}{0} movimientos}" />
                                     </StackPanel>
                                 </Border>
 
                                 <Border Style="{StaticResource MetricCard}">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource MetricLabel}" Text="Retiros" />
+
                                         <TextBlock
                                             Foreground="#FBBF24"
                                             Style="{StaticResource MetricValue}"
                                             Text="{Binding MovementsReport.Withdrawals, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="{Binding MovementsReport.WithdrawalCount, StringFormat={}{0} movimientos}" />
                                     </StackPanel>
                                 </Border>
 
                                 <Border Style="{StaticResource MetricCard}">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource MetricLabel}" Text="Pagos a proveedores" />
-                                        <TextBlock Style="{StaticResource MetricValue}" Text="{Binding MovementsReport.SupplierPayments, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Foreground="#60A5FA"
+                                            Style="{StaticResource MetricValue}"
+                                            Text="{Binding MovementsReport.SupplierPayments, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="{Binding MovementsReport.SupplierPaymentCount, StringFormat={}{0} pagos}" />
                                     </StackPanel>
                                 </Border>
+
                             </UniformGrid>
 
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="Gastos por categoría" />
+                            <!--  BALANCE DE MOVIMIENTOS  -->
+                            <Border
+                                Margin="0,0,0,24"
+                                Padding="18"
+                                Background="{StaticResource BgCardBrush}"
+                                BorderBrush="{StaticResource BorderSubtleBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8">
 
-                            <ItemsControl ItemsSource="{Binding ExpenseChartItems}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="0,4">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="160" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="120" />
-                                            </Grid.ColumnDefinitions>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
 
-                                            <TextBlock VerticalAlignment="Center" Text="{Binding Label}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock
+                                            FontSize="14"
+                                            FontWeight="SemiBold"
+                                            Text="Balance de movimientos" />
 
-                                            <ProgressBar
-                                                Grid.Column="1"
-                                                Height="18"
-                                                VerticalAlignment="Center"
-                                                Background="#141618"
-                                                Foreground="{StaticResource AccentBlueBrush}"
-                                                Maximum="100"
-                                                Value="{Binding Percentage}" />
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="12"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Otros ingresos - gastos operativos - retiros" />
 
-                                            <TextBlock
-                                                Grid.Column="2"
-                                                Margin="8,0,0,0"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Center"
-                                                Text="{Binding Value, StringFormat={}{0:C2}}" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                        <TextBlock
+                                            Margin="0,7,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="No incluye pagos a proveedores." />
+                                    </StackPanel>
 
+                                    <StackPanel
+                                        Grid.Column="1"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="{Binding MovementBalanceStatus}" />
+
+                                        <TextBlock
+                                            Margin="0,4,0,0"
+                                            HorizontalAlignment="Right"
+                                            FontSize="23"
+                                            FontWeight="Bold"
+                                            Foreground="#60A5FA"
+                                            Text="{Binding MovementBalance, StringFormat={}{0:C2}}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!--  DETALLE DE GASTOS  -->
                             <TextBlock
-                                Margin="0,24,0,10"
+                                Margin="0,0,0,10"
                                 Style="{StaticResource SectionTitle}"
                                 Text="Detalle de gastos" />
 
                             <DataGrid
                                 MaxHeight="230"
-                                ItemsSource="{Binding MovementsReport.ExpensesByCategory}"
+                                Margin="0,0,0,24"
+                                ItemsSource="{Binding ExpenseCategoryItems}"
                                 Style="{StaticResource ReportDataGrid}">
+
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="*"
                                         Binding="{Binding Category}"
                                         Header="Categoría" />
+
                                     <DataGridTextColumn
-                                        Width="140"
+                                        Width="130"
                                         Binding="{Binding MovementCount}"
                                         Header="Movimientos" />
+
                                     <DataGridTextColumn
-                                        Width="180"
+                                        Width="160"
                                         Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
                                         Header="Total" />
+
+                                    <DataGridTextColumn
+                                        Width="130"
+                                        Binding="{Binding Percentage, StringFormat={}{0:F1}%}"
+                                        Header="Participación" />
                                 </DataGrid.Columns>
                             </DataGrid>
 
+                            <!--  PAGOS A PROVEEDORES  -->
                             <TextBlock
-                                Margin="0,24,0,10"
+                                Margin="0,0,0,10"
                                 Style="{StaticResource SectionTitle}"
                                 Text="Pagos a proveedores por método" />
 
                             <DataGrid
                                 MaxHeight="180"
-                                ItemsSource="{Binding MovementsReport.SupplierPaymentsByMethod}"
+                                ItemsSource="{Binding SupplierPaymentItems}"
                                 Style="{StaticResource ReportDataGrid}">
+
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
                                         Width="*"
                                         Binding="{Binding Method}"
-                                        Header="Método" />
+                                        Header="Método de pago" />
+
                                     <DataGridTextColumn
-                                        Width="160"
+                                        Width="140"
                                         Binding="{Binding PaymentCount}"
                                         Header="Cantidad de pagos" />
+
                                     <DataGridTextColumn
-                                        Width="180"
+                                        Width="160"
                                         Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
                                         Header="Total" />
+
+                                    <DataGridTextColumn
+                                        Width="130"
+                                        Binding="{Binding Percentage, StringFormat={}{0:F1}%}"
+                                        Header="Participación" />
                                 </DataGrid.Columns>
                             </DataGrid>
+
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

@@ -1,5 +1,4 @@
-﻿
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MafemaPOS.Application.Reports.DTOs;
 using MafemaPOS.Application.Reports.Interfaces;
@@ -33,12 +32,20 @@ public partial class ReportsViewModel : ObservableObject
 
     [ObservableProperty]
     private string? errorMessage;
+    public ObservableCollection<SupplierPaymentReportItem> SupplierPaymentItems { get; } = [];
+    public ObservableCollection<ExpenseCategoryReportItem> ExpenseCategoryItems { get; } = [];
 
-    public ObservableCollection<ReportBarItem> SalesChartItems { get; }
-        = [];
+    public decimal MovementBalance =>
+        MovementsReport is null
+            ? 0m
+            : MovementsReport.OtherIncome
+                - MovementsReport.TotalExpenses
+                - MovementsReport.Withdrawals;
 
-    public ObservableCollection<ReportBarItem> ExpenseChartItems { get; }
-        = [];
+    public string MovementBalanceStatus =>
+        MovementBalance >= 0
+            ? "Balance positivo"
+            : "Balance negativo";
 
     public ReportsViewModel(IReportService reportService)
     {
@@ -59,8 +66,7 @@ public partial class ReportsViewModel : ObservableObject
 
         if (FromDate.Value.Date > ToDate.Value.Date)
         {
-            ErrorMessage =
-                "La fecha inicial no puede ser posterior a la fecha final.";
+            ErrorMessage = "La fecha inicial no puede ser posterior a la fecha final.";
             return;
         }
 
@@ -72,17 +78,16 @@ public partial class ReportsViewModel : ObservableObject
             var fromDateValue = FromDate.Value.Date;
             var toDateValue = ToDate.Value.Date;
 
-            var financialTask =
-                _reportService.GetFinancialSummaryAsync(fromDateValue, toDateValue);
+            var financialTask = _reportService.GetFinancialSummaryAsync(
+                fromDateValue, toDateValue);
 
-            var salesTask =
-                _reportService.GetSalesReportAsync(fromDateValue, toDateValue);
+            var salesTask = _reportService.GetSalesReportAsync(
+                fromDateValue, toDateValue);
 
-            var movementsTask =
-                _reportService.GetMovementsReportAsync(fromDateValue, toDateValue);
+            var movementsTask = _reportService.GetMovementsReportAsync(
+                fromDateValue, toDateValue);
 
-            var inventoryTask =
-                _reportService.GetInventoryReportAsync();
+            var inventoryTask = _reportService.GetInventoryReportAsync();
 
             await Task.WhenAll(
                 financialTask,
@@ -94,13 +99,10 @@ public partial class ReportsViewModel : ObservableObject
             SalesReport = await salesTask;
             MovementsReport = await movementsTask;
             InventoryReport = await inventoryTask;
-
-            RefreshCharts();
         }
         catch (Exception ex)
         {
-            ErrorMessage =
-                $"No se pudieron cargar los reportes: {ex.Message}";
+            ErrorMessage = $"No se pudieron cargar los reportes: {ex.Message}";
         }
         finally
         {
@@ -135,58 +137,75 @@ public partial class ReportsViewModel : ObservableObject
         LoadReportsCommand.Execute(null);
     }
 
-    private void RefreshCharts()
+    partial void OnMovementsReportChanged(MovementsReportDto? value)
     {
-        SalesChartItems.Clear();
-        ExpenseChartItems.Clear();
+        OnPropertyChanged(nameof(MovementBalance));
+        OnPropertyChanged(nameof(MovementBalanceStatus));
 
-        if (SalesReport is not null)
+        RefreshMovementDetails();
+    }
+
+    private void RefreshMovementDetails()
+    {
+        ExpenseCategoryItems.Clear();
+        SupplierPaymentItems.Clear();
+
+        if (MovementsReport is null)
+            return;
+
+        // Gastos por categoría: mayor importe primero.
+        var expenses = MovementsReport.ExpensesByCategory
+            .OrderByDescending(item => item.TotalAmount)
+            .ToList();
+
+        foreach (var item in expenses)
         {
-            var maxSales = SalesReport.SalesByDay
-                .Select(item => item.TotalSales)
-                .DefaultIfEmpty(0m)
-                .Max();
+            var percentage = MovementsReport.TotalExpenses > 0
+                ? (double)(item.TotalAmount / MovementsReport.TotalExpenses * 100m)
+                : 0;
 
-            foreach (var item in SalesReport.SalesByDay)
+            ExpenseCategoryItems.Add(new ExpenseCategoryReportItem
             {
-                SalesChartItems.Add(new ReportBarItem
-                {
-                    Label = item.Date.ToString("dd/MM"),
-                    Value = item.TotalSales,
-                    Percentage = maxSales > 0
-                        ? (double)(item.TotalSales / maxSales * 100m)
-                        : 0
-                });
-            }
+                Category = item.Category,
+                MovementCount = item.MovementCount,
+                TotalAmount = item.TotalAmount,
+                Percentage = percentage
+            });
         }
 
-        if (MovementsReport is not null)
-        {
-            var maxExpense = MovementsReport.ExpensesByCategory
-                .Select(item => item.TotalAmount)
-                .DefaultIfEmpty(0m)
-                .Max();
+        // Pagos a proveedores: mayor importe primero.
+        var supplierPayments = MovementsReport.SupplierPaymentsByMethod
+            .OrderByDescending(item => item.TotalAmount)
+            .ToList();
 
-            foreach (var item in MovementsReport.ExpensesByCategory)
+        foreach (var item in supplierPayments)
+        {
+            var percentage = MovementsReport.SupplierPayments > 0
+                ? (double)(item.TotalAmount / MovementsReport.SupplierPayments * 100m)
+                : 0;
+
+            SupplierPaymentItems.Add(new SupplierPaymentReportItem
             {
-                ExpenseChartItems.Add(new ReportBarItem
-                {
-                    Label = item.Category,
-                    Value = item.TotalAmount,
-                    Percentage = maxExpense > 0
-                        ? (double)(item.TotalAmount / maxExpense * 100m)
-                        : 0
-                });
-            }
+                Method = item.Method.ToString(),
+                PaymentCount = item.PaymentCount,
+                TotalAmount = item.TotalAmount,
+                Percentage = percentage
+            });
         }
     }
 }
 
-public class ReportBarItem
+public class SupplierPaymentReportItem
 {
-    public string Label { get; set; } = string.Empty;
-
-    public decimal Value { get; set; }
-
+    public string Method { get; set; } = string.Empty;
+    public int PaymentCount { get; set; }
+    public decimal TotalAmount { get; set; }
+    public double Percentage { get; set; }
+}
+public class ExpenseCategoryReportItem
+{
+    public string Category { get; set; } = string.Empty;
+    public int MovementCount { get; set; }
+    public decimal TotalAmount { get; set; }
     public double Percentage { get; set; }
 }
