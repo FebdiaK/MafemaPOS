@@ -233,6 +233,12 @@
             <Setter Property="CanUserAddRows" Value="False" />
         </Style>
 
+        <!--  CONTENIDO DE CELDAS  -->
+        <Style x:Key="DataGridCellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Padding" Value="5,0,0,0" />
+        </Style>
 
     </Page.Resources>
 
@@ -902,8 +908,6 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Medios de pago" />
 
-
-
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="1" />
@@ -922,16 +926,19 @@
                                         <DataGridTextColumn
                                             Width="*"
                                             Binding="{Binding Method}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Método de pago" />
 
                                         <DataGridTextColumn
                                             Width="150"
                                             Binding="{Binding PaymentCount}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Operaciones" />
 
                                         <DataGridTextColumn
                                             Width="190"
                                             Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Importe total" />
                                     </DataGrid.Columns>
                                 </DataGrid>
@@ -940,7 +947,7 @@
 
                             <!--  PRODUCTOS MÁS VENDIDOS  -->
                             <TextBlock
-                                Margin="0,0,0,10"
+                                Margin="0,10,0,10"
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos más vendidos" />
 
@@ -964,26 +971,31 @@
                                         <DataGridTextColumn
                                             Width="2*"
                                             Binding="{Binding ProductName}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Producto" />
 
                                         <DataGridTextColumn
                                             Width="110"
                                             Binding="{Binding QuantitySold}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Unidades" />
 
                                         <DataGridTextColumn
                                             Width="155"
                                             Binding="{Binding Revenue, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Facturación" />
 
                                         <DataGridTextColumn
                                             Width="145"
                                             Binding="{Binding CostOfGoodsSold, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Costo FIFO" />
 
                                         <DataGridTextColumn
                                             Width="155"
                                             Binding="{Binding GrossProfit, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Ganancia bruta" />
                                     </DataGrid.Columns>
                                 </DataGrid>
@@ -992,7 +1004,7 @@
 
                             <!--  PRODUCTOS MÁS RENTABLES  -->
                             <TextBlock
-                                Margin="0,0,0,10"
+                                Margin="0,10,0,10"
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos más rentables" />
 
@@ -1014,21 +1026,25 @@
                                         <DataGridTextColumn
                                             Width="2*"
                                             Binding="{Binding ProductName}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Producto" />
 
                                         <DataGridTextColumn
                                             Width="110"
                                             Binding="{Binding QuantitySold}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Unidades" />
 
                                         <DataGridTextColumn
                                             Width="155"
                                             Binding="{Binding Revenue, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Facturación" />
 
                                         <DataGridTextColumn
                                             Width="155"
                                             Binding="{Binding GrossProfit, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Ganancia bruta" />
                                     </DataGrid.Columns>
                                 </DataGrid>
@@ -1202,21 +1218,25 @@
                                         <DataGridTextColumn
                                             Width="*"
                                             Binding="{Binding Category}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Categoría" />
 
                                         <DataGridTextColumn
                                             Width="130"
                                             Binding="{Binding MovementCount}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Movimientos" />
 
                                         <DataGridTextColumn
                                             Width="160"
                                             Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Total" />
 
                                         <DataGridTextColumn
                                             Width="130"
                                             Binding="{Binding Percentage, StringFormat={}{0:F1}%}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Participación" />
                                     </DataGrid.Columns>
                                 </DataGrid>
@@ -1246,21 +1266,25 @@
                                         <DataGridTextColumn
                                             Width="*"
                                             Binding="{Binding Method}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Método de pago" />
 
                                         <DataGridTextColumn
                                             Width="140"
                                             Binding="{Binding PaymentCount}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Cantidad de pagos" />
 
                                         <DataGridTextColumn
                                             Width="160"
                                             Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Total" />
 
                                         <DataGridTextColumn
                                             Width="130"
                                             Binding="{Binding Percentage, StringFormat={}{0:F1}%}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Participación" />
                                     </DataGrid.Columns>
                                 </DataGrid>
@@ -1379,26 +1403,31 @@
                                         <DataGridTextColumn
                                             Width="2*"
                                             Binding="{Binding ProductName}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Producto" />
 
                                         <DataGridTextColumn
                                             Width="*"
                                             Binding="{Binding CategoryName}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Categoría" />
 
                                         <DataGridTextColumn
                                             Width="120"
                                             Binding="{Binding Stock, StringFormat={}{0:N3}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Stock actual" />
 
                                         <DataGridTextColumn
                                             Width="120"
                                             Binding="{Binding MinimumStock, StringFormat={}{0:N3}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Stock mínimo" />
 
                                         <DataGridTextColumn
                                             Width="130"
                                             Binding="{Binding MissingQuantity, StringFormat={}{0:N3}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Cantidad faltante" />
                                     </DataGrid.Columns>
                                 </DataGrid>
@@ -1462,21 +1491,25 @@
                                         <DataGridTextColumn
                                             Width="2*"
                                             Binding="{Binding ProductName}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Producto" />
 
                                         <DataGridTextColumn
                                             Width="130"
                                             Binding="{Binding StockQuantity, StringFormat={}{0:N3}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Cantidad" />
 
                                         <DataGridTextColumn
                                             Width="170"
                                             Binding="{Binding InventoryValue, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Valor FIFO" />
 
                                         <DataGridTextColumn
                                             Width="140"
                                             Binding="{Binding ParticipationPercentage, StringFormat={}{0:N2}%}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Participación" />
                                     </DataGrid.Columns>
                                 </DataGrid>
@@ -1521,26 +1554,31 @@
                                         <DataGridTextColumn
                                             Width="2*"
                                             Binding="{Binding ProductName}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Producto" />
 
                                         <DataGridTextColumn
                                             Width="160"
                                             Binding="{Binding CostPrice, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Costo de referencia" />
 
                                         <DataGridTextColumn
                                             Width="160"
                                             Binding="{Binding SalePrice, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Precio de venta" />
 
                                         <DataGridTextColumn
                                             Width="140"
                                             Binding="{Binding GrossMargin, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Ganancia estimada/unidad" />
 
                                         <DataGridTextColumn
                                             Width="120"
                                             Binding="{Binding GrossMarginPercentage, StringFormat={}{0:N2}%}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
                                             Header="Margen %" />
                                     </DataGrid.Columns>
                                 </DataGrid>

@@ -128,6 +128,13 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <!--  CONTENIDO DE CELDAS  -->
+        <Style x:Key="DataGridCellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Padding" Value="5,0,0,0" />
+        </Style>
     </Page.Resources>
 
     <Grid Margin="16">
@@ -272,6 +279,8 @@
                     <DataGrid
                         Grid.Row="1"
                         ItemsSource="{Binding Purchases}"
+                        ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                        ScrollViewer.VerticalScrollBarVisibility="Auto"
                         SelectedItem="{Binding SelectedPurchase, Mode=TwoWay}"
                         SelectionMode="Single"
                         SelectionUnit="FullRow"
@@ -280,241 +289,260 @@
                             <DataGridTextColumn
                                 Width="50"
                                 Binding="{Binding PurchaseId}"
+                                ElementStyle="{StaticResource DataGridCellText}"
                                 Header="N.º" />
 
                             <DataGridTextColumn
                                 Width="*"
                                 Binding="{Binding SupplierName}"
+                                ElementStyle="{StaticResource DataGridCellText}"
                                 Header="Proveedor" />
 
                             <DataGridTextColumn
                                 Width="90"
                                 Binding="{Binding ReceivedAt, StringFormat={}{0:dd/MM/yyyy}}"
+                                ElementStyle="{StaticResource DataGridCellText}"
                                 Header="Fecha" />
 
                             <DataGridTextColumn
                                 Width="95"
                                 Binding="{Binding Total, StringFormat={}{0:C2}}"
+                                ElementStyle="{StaticResource DataGridCellText}"
                                 Header="Total" />
 
                             <DataGridTextColumn
                                 Width="95"
                                 Binding="{Binding Paid, StringFormat={}{0:C2}}"
+                                ElementStyle="{StaticResource DataGridCellText}"
                                 Header="Pagado" />
 
                             <DataGridTextColumn
                                 Width="100"
                                 Binding="{Binding Balance, StringFormat={}{0:C2}}"
+                                ElementStyle="{StaticResource DataGridCellText}"
                                 Header="Pendiente" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
             </Border>
 
+
             <!--  DETALLE Y REGISTRO DE PAGOS  -->
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!--  INFORMACIÓN DE COMPRA  -->
-                <Border
+                <!--  CONTENIDO DESPLAZABLE  -->
+                <ScrollViewer
                     Grid.Row="0"
-                    Margin="0,0,0,10"
-                    Padding="12"
-                    Background="{StaticResource BgCardBrush}"
-                    BorderBrush="{StaticResource BorderSubtleBrush}"
-                    BorderThickness="1"
-                    CornerRadius="4">
+                    CanContentScroll="False"
+                    HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+
                     <StackPanel>
-                        <TextBlock
-                            Margin="0,0,0,8"
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Text="Compra seleccionada" />
 
-                        <TextBlock
-                            FontSize="15"
-                            FontWeight="Bold"
-                            Foreground="White"
-                            Text="{Binding SelectedPurchase.SupplierName, TargetNullValue=Seleccioná una compra}" />
-
-                        <TextBlock
-                            Margin="0,3,0,0"
-                            FontSize="12"
-                            Foreground="{StaticResource TextMutedBrush}"
-                            Text="{Binding SelectedPurchase.PurchaseId, StringFormat=Compra N.º {0}}" />
-
-                        <Grid Margin="0,10,0,0">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0">
-                                <TextBlock
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextMutedBrush}"
-                                    Text="Total" />
-                                <TextBlock FontWeight="SemiBold" Text="{Binding SelectedPurchase.Total, StringFormat={}{0:C2}, TargetNullValue=-}" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1">
-                                <TextBlock
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextMutedBrush}"
-                                    Text="Abonado" />
-                                <TextBlock FontWeight="SemiBold" Text="{Binding SelectedPurchase.Paid, StringFormat={}{0:C2}, TargetNullValue=-}" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="2">
-                                <TextBlock
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextMutedBrush}"
-                                    Text="Pendiente" />
-                                <TextBlock
-                                    FontWeight="Bold"
-                                    Foreground="#FBBF24"
-                                    Text="{Binding SelectedPurchase.Balance, StringFormat={}{0:C2}, TargetNullValue=-}" />
-                            </StackPanel>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <!--  FORMULARIO DE PAGO  -->
-                <Border
-                    Grid.Row="1"
-                    Margin="0,0,0,10"
-                    Padding="12"
-                    Background="{StaticResource BgCardBrush}"
-                    BorderBrush="{StaticResource BorderSubtleBrush}"
-                    BorderThickness="1"
-                    CornerRadius="4">
-                    <StackPanel>
-                        <TextBlock
+                        <!--  INFORMACIÓN DE COMPRA  -->
+                        <Border
                             Margin="0,0,0,10"
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            Text="Registrar pago" />
+                            Padding="12"
+                            Background="{StaticResource BgCardBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="10" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock
+                                    Margin="0,0,0,8"
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    Text="Compra seleccionada" />
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Fecha del pago" />
-                                <DatePicker
-                                    Margin="0,4,0,8"
-                                    SelectedDate="{Binding PaidAt}"
-                                    Style="{StaticResource DarkDatePicker}" />
+                                <TextBlock
+                                    FontSize="15"
+                                    FontWeight="Bold"
+                                    Foreground="White"
+                                    Text="{Binding SelectedPurchase.SupplierName, TargetNullValue=Seleccioná una compra}" />
+
+                                <TextBlock
+                                    Margin="0,3,0,0"
+                                    FontSize="12"
+                                    Foreground="{StaticResource TextMutedBrush}"
+                                    Text="{Binding SelectedPurchase.PurchaseId, StringFormat=Compra N.º {0}}" />
+
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Total" />
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding SelectedPurchase.Total, StringFormat={}{0:C2}, TargetNullValue=-}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Abonado" />
+                                        <TextBlock FontWeight="SemiBold" Text="{Binding SelectedPurchase.Paid, StringFormat={}{0:C2}, TargetNullValue=-}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Pendiente" />
+                                        <TextBlock
+                                            FontWeight="Bold"
+                                            Foreground="#FBBF24"
+                                            Text="{Binding SelectedPurchase.Balance, StringFormat={}{0:C2}, TargetNullValue=-}" />
+                                    </StackPanel>
+                                </Grid>
                             </StackPanel>
+                        </Border>
 
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Importe" />
+                        <!--  FORMULARIO DE PAGO  -->
+                        <Border
+                            Margin="0,0,0,10"
+                            Padding="12"
+                            Background="{StaticResource BgCardBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+
+                            <StackPanel>
+                                <TextBlock
+                                    Margin="0,0,0,10"
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    Text="Registrar pago" />
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Fecha del pago" />
+                                        <DatePicker
+                                            Margin="0,4,0,8"
+                                            SelectedDate="{Binding PaidAt}"
+                                            Style="{StaticResource DarkDatePicker}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Importe" />
+                                        <TextBox
+                                            Margin="0,4,0,8"
+                                            Style="{StaticResource DarkInput}"
+                                            Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Medio de pago" />
+                                <ComboBox
+                                    Margin="0,4,0,8"
+                                    ItemsSource="{Binding PaymentMethods}"
+                                    SelectedItem="{Binding SelectedPaymentMethod}"
+                                    Style="{StaticResource DarkCombo}" />
+
+                                <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Observaciones (opcional)" />
                                 <TextBox
-                                    Margin="0,4,0,8"
+                                    Margin="0,4,0,10"
+                                    MaxLength="250"
                                     Style="{StaticResource DarkInput}"
-                                    Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" />
+                                    Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                    <Button
+                                        Margin="0,0,8,0"
+                                        Padding="14,7"
+                                        Command="{Binding ClearFormCommand}"
+                                        Content="Limpiar"
+                                        Style="{StaticResource DarkBtn}" />
+
+                                    <Button
+                                        Padding="14,7"
+                                        Command="{Binding SaveCommand}"
+                                        Content="Registrar pago"
+                                        Style="{StaticResource PrimaryBtn}" />
+                                </StackPanel>
                             </StackPanel>
-                        </Grid>
+                        </Border>
 
-                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Medio de pago" />
-                        <ComboBox
-                            Margin="0,4,0,8"
-                            ItemsSource="{Binding PaymentMethods}"
-                            SelectedItem="{Binding SelectedPaymentMethod}"
-                            Style="{StaticResource DarkCombo}" />
+                        <!--  HISTORIAL DE PAGOS  -->
+                        <Border
+                            Padding="12"
+                            Background="{StaticResource BgPanelBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
 
-                        <TextBlock Foreground="{StaticResource TextMutedBrush}" Text="Observaciones (opcional)" />
-                        <TextBox
-                            Margin="0,4,0,10"
-                            MaxLength="250"
-                            Style="{StaticResource DarkInput}"
-                            Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+                            <StackPanel>
+                                <TextBlock
+                                    Margin="0,0,0,8"
+                                    FontSize="15"
+                                    FontWeight="SemiBold"
+                                    Text="Historial de pagos" />
 
-                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                            <Button
-                                Margin="0,0,8,0"
-                                Padding="14,7"
-                                Command="{Binding ClearFormCommand}"
-                                Content="Limpiar"
-                                Style="{StaticResource DarkBtn}" />
+                                <DataGrid
+                                    MaxHeight="240"
+                                    ItemsSource="{Binding SelectedPurchase.Payments}"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    Style="{StaticResource DarkDataGridStyle}">
 
-                            <Button
-                                Padding="14,7"
-                                Command="{Binding SaveCommand}"
-                                Content="Registrar pago"
-                                Style="{StaticResource PrimaryBtn}" />
-                        </StackPanel>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="95"
+                                            Binding="{Binding PaidAt, StringFormat={}{0:dd/MM/yyyy}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
+                                            Header="Fecha" />
+
+                                        <DataGridTextColumn
+                                            Width="110"
+                                            Binding="{Binding Amount, StringFormat={}{0:C2}}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
+                                            Header="Importe" />
+
+                                        <DataGridTextColumn
+                                            Width="110"
+                                            Binding="{Binding PaymentMethod}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
+                                            Header="Medio" />
+
+                                        <DataGridTextColumn
+                                            Width="*"
+                                            Binding="{Binding Notes}"
+                                            ElementStyle="{StaticResource DataGridCellText}"
+                                            Header="Observaciones" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+
                     </StackPanel>
-                </Border>
-
-                <!--  HISTORIAL DE PAGOS  -->
-                <Border
-                    Grid.Row="2"
-                    Padding="12"
-                    Background="{StaticResource BgPanelBrush}"
-                    BorderBrush="{StaticResource BorderSubtleBrush}"
-                    BorderThickness="1"
-                    CornerRadius="4">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <TextBlock
-                            Grid.Row="0"
-                            Margin="0,0,0,8"
-                            FontSize="15"
-                            FontWeight="SemiBold"
-                            Text="Historial de pagos" />
-
-                        <DataGrid
-                            Grid.Row="1"
-                            ItemsSource="{Binding SelectedPurchase.Payments}"
-                            Style="{StaticResource DarkDataGridStyle}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn
-                                    Width="95"
-                                    Binding="{Binding PaidAt, StringFormat={}{0:dd/MM/yyyy}}"
-                                    Header="Fecha" />
-
-                                <DataGridTextColumn
-                                    Width="110"
-                                    Binding="{Binding Amount, StringFormat={}{0:C2}}"
-                                    Header="Importe" />
-
-                                <DataGridTextColumn
-                                    Width="110"
-                                    Binding="{Binding PaymentMethod}"
-                                    Header="Medio" />
-
-                                <DataGridTextColumn
-                                    Width="*"
-                                    Binding="{Binding Notes}"
-                                    Header="Observaciones" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Grid>
-                </Border>
+                </ScrollViewer>
 
                 <!--  MENSAJES  -->
                 <TextBlock
-                    Grid.Row="3"
+                    Grid.Row="1"
                     Margin="0,8,0,0"
                     FontWeight="SemiBold"
                     Foreground="#93C5FD"
                     Text="{Binding FeedbackMessage}"
                     TextWrapping="Wrap" />
             </Grid>
+
         </Grid>
     </Grid>
 </Page>

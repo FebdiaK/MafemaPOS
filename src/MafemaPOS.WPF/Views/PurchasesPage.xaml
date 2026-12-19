@@ -43,7 +43,7 @@
             <Setter Property="Foreground" Value="#F3F4F6" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Padding" Value="12,6" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -242,37 +242,39 @@
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
 
-        <Style x:Key="DarkDataGridStyle" TargetType="DataGrid">
-            <Setter Property="Background" Value="#181A1C" />
-            <Setter Property="Foreground" Value="#F3F4F6" />
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="GridLinesVisibility" Value="Horizontal" />
-            <Setter Property="HorizontalGridLinesBrush" Value="#2E3237" />
-            <Setter Property="RowBackground" Value="#181A1C" />
-            <Setter Property="AlternatingRowBackground" Value="#1D2023" />
-            <Setter Property="HeadersVisibility" Value="Column" />
-            <Setter Property="ColumnHeaderHeight" Value="36" />
-            <Setter Property="RowHeight" Value="34" />
-            <Setter Property="RowHeaderWidth" Value="0" />
+        <!--  DATAGRID: ESTILO BASE  -->
+        <Style TargetType="DataGrid">
             <Setter Property="AutoGenerateColumns" Value="False" />
             <Setter Property="CanUserAddRows" Value="False" />
             <Setter Property="IsReadOnly" Value="True" />
+            <Setter Property="HeadersVisibility" Value="Column" />
+            <Setter Property="GridLinesVisibility" Value="Horizontal" />
+            <Setter Property="HorizontalGridLinesBrush" Value="#2E3237" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="RowHeight" Value="25" />
+            <Setter Property="ColumnHeaderHeight" Value="36" />
+            <Setter Property="RowHeaderWidth" Value="0" />
+            <Setter Property="Background" Value="#1E2022" />
+            <Setter Property="RowBackground" Value="#181A1C" />
+            <Setter Property="Foreground" Value="#F3F4F6" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
         </Style>
 
+        <!--  ENCABEZADOS  -->
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="#2B2E33" />
             <Setter Property="Foreground" Value="#F3F4F6" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Padding" Value="8,6" />
             <Setter Property="BorderBrush" Value="#3A3E44" />
             <Setter Property="BorderThickness" Value="0,0,1,1" />
         </Style>
 
+        <!--  CELDAS  -->
         <Style TargetType="DataGridCell">
-            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Padding" Value="7,5" />
             <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
             <Style.Triggers>
                 <Trigger Property="IsSelected" Value="True">
                     <Setter Property="Background" Value="{StaticResource AccentBlueBrush}" />
@@ -280,6 +282,26 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
+
+        <!--  ESTILO ESTANDARIZADO DE TABLAS  -->
+        <Style
+            x:Key="ReportDataGrid"
+            BasedOn="{StaticResource {x:Type DataGrid}}"
+            TargetType="DataGrid">
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+            <Setter Property="CanUserResizeRows" Value="False" />
+            <Setter Property="CanUserSortColumns" Value="True" />
+            <Setter Property="CanUserAddRows" Value="False" />
+        </Style>
+
+        <!--  CONTENIDO DE CELDAS  -->
+        <Style x:Key="DataGridCellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Padding" Value="5,0,0,0" />
+        </Style>
+
     </Page.Resources>
 
     <Grid Margin="14">
@@ -634,45 +656,59 @@
                     </DockPanel>
 
                     <!--  4. GRILLA DE DETALLE  -->
-                    <DataGrid
-                        Grid.Row="3"
-                        ItemsSource="{Binding Details}"
-                        Style="{StaticResource DarkDataGridStyle}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn
-                                Width="*"
-                                Binding="{Binding ProductName}"
-                                Header="Producto" />
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1" />
+                            <ColumnDefinition Width="98*" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
 
-                            <DataGridTextColumn
-                                Width="75"
-                                Binding="{Binding Quantity}"
-                                Header="Cant." />
+                        <DataGrid
+                            Grid.Column="1"
+                            HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding Details}"
+                            Style="{StaticResource ReportDataGrid}">
 
-                            <DataGridTextColumn
-                                Width="105"
-                                Binding="{Binding UnitCostPrice, StringFormat={}{0:N2}}"
-                                Header="Costo unit." />
+                            <DataGrid.Columns>
+                                <DataGridTextColumn
+                                    Width="*"
+                                    Binding="{Binding ProductName}"
+                                    ElementStyle="{StaticResource DataGridCellText}"
+                                    Header="Producto" />
 
-                            <DataGridTextColumn
-                                Width="110"
-                                Binding="{Binding Subtotal, StringFormat={}{0:N2}}"
-                                Header="Subtotal" />
+                                <DataGridTextColumn
+                                    Width="75"
+                                    Binding="{Binding Quantity}"
+                                    ElementStyle="{StaticResource DataGridCellText}"
+                                    Header="Cant." />
 
-                            <DataGridTemplateColumn Width="78" Header="">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Button
-                                            Padding="7,3"
-                                            Command="{Binding DataContext.RemoveDetailCommand, RelativeSource={RelativeSource AncestorType={x:Type Page}}}"
-                                            CommandParameter="{Binding}"
-                                            Content="Quitar"
-                                            Style="{StaticResource DangerBtn}" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                                <DataGridTextColumn
+                                    Width="105"
+                                    Binding="{Binding UnitCostPrice, StringFormat={}{0:N2}}"
+                                    ElementStyle="{StaticResource DataGridCellText}"
+                                    Header="Costo unit." />
+
+                                <DataGridTextColumn
+                                    Width="110"
+                                    Binding="{Binding Subtotal, StringFormat={}{0:N2}}"
+                                    ElementStyle="{StaticResource DataGridCellText}"
+                                    Header="Subtotal" />
+
+                                <DataGridTemplateColumn Width="78" Header="">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button
+                                                Padding="7,3"
+                                                Command="{Binding DataContext.RemoveDetailCommand, RelativeSource={RelativeSource AncestorType={x:Type Page}}}"
+                                                CommandParameter="{Binding}"
+                                                Content="Quitar"
+                                                Style="{StaticResource DangerBtn}" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
                 </Grid>
             </Border>
 
@@ -749,29 +785,46 @@
                             FontWeight="SemiBold"
                             Text="Compras registradas" />
 
-                        <DataGrid
-                            Grid.Row="1"
-                            ItemsSource="{Binding Purchases}"
-                            Style="{StaticResource DarkDataGridStyle}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn
-                                    Width="48"
-                                    Binding="{Binding Id}"
-                                    Header="N.º" />
-                                <DataGridTextColumn
-                                    Width="*"
-                                    Binding="{Binding SupplierName}"
-                                    Header="Proveedor" />
-                                <DataGridTextColumn
-                                    Width="88"
-                                    Binding="{Binding ReceivedAt, StringFormat={}{0:dd/MM/yy}}"
-                                    Header="Fecha" />
-                                <DataGridTextColumn
-                                    Width="88"
-                                    Binding="{Binding Total, StringFormat={}{0:N0}}"
-                                    Header="Total" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1" />
+                                <ColumnDefinition Width="98*" />
+                                <ColumnDefinition Width="2*" />
+                            </Grid.ColumnDefinitions>
+
+                            <DataGrid
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding Purchases}"
+                                Style="{StaticResource ReportDataGrid}">
+
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn
+                                        Width="48"
+                                        Binding="{Binding Id}"
+                                        ElementStyle="{StaticResource DataGridCellText}"
+                                        Header="N.º" />
+
+                                    <DataGridTextColumn
+                                        Width="*"
+                                        Binding="{Binding SupplierName}"
+                                        ElementStyle="{StaticResource DataGridCellText}"
+                                        Header="Proveedor" />
+
+                                    <DataGridTextColumn
+                                        Width="88"
+                                        Binding="{Binding ReceivedAt, StringFormat={}{0:dd/MM/yy}}"
+                                        ElementStyle="{StaticResource DataGridCellText}"
+                                        Header="Fecha" />
+
+                                    <DataGridTextColumn
+                                        Width="88"
+                                        Binding="{Binding Total, StringFormat={}{0:N0}}"
+                                        ElementStyle="{StaticResource DataGridCellText}"
+                                        Header="Total" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>

@@ -86,6 +86,13 @@
             <Setter Property="Padding" Value="8,6" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
+
+        <!--  CONTENIDO DE CELDAS  -->
+        <Style x:Key="DataGridCellText" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Padding" Value="5,0,0,0" />
+        </Style>
     </Page.Resources>
 
     <Grid Margin="16">
@@ -186,16 +193,19 @@
                         <DataGridTextColumn
                             Width="60"
                             Binding="{Binding Id}"
+                            ElementStyle="{StaticResource DataGridCellText}"
                             Header="ID" />
 
                         <DataGridTextColumn
                             Width="*"
                             Binding="{Binding Name}"
+                            ElementStyle="{StaticResource DataGridCellText}"
                             Header="Nombre" />
 
                         <DataGridTextColumn
                             Width="130"
                             Binding="{Binding Phone}"
+                            ElementStyle="{StaticResource DataGridCellText}"
                             Header="Teléfono" />
 
                         <DataGridTemplateColumn Width="155" Header="Acciones">
