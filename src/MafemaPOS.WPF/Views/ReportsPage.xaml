@@ -226,12 +226,11 @@
 
             <EventSetter Event="PreviewMouseWheel" Handler="ReportDataGrid_PreviewMouseWheel" />
 
-            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
-
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
-
             <Setter Property="CanUserResizeRows" Value="False" />
             <Setter Property="CanUserSortColumns" Value="True" />
+            <Setter Property="CanUserAddRows" Value="False" />
         </Style>
 
 
@@ -903,18 +902,22 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Medios de pago" />
 
-                            <Border
-                                Margin="0,0,0,20"
-                                Padding="14"
-                                Background="{StaticResource BgPanelBrush}"
-                                BorderBrush="{StaticResource BorderSubtleBrush}"
-                                BorderThickness="1"
-                                CornerRadius="6">
+
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="98*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
 
                                 <DataGrid
-                                    MaxHeight="220"
+                                    Grid.Column="1"
+                                    MaxHeight="300"
+                                    HorizontalAlignment="Stretch"
                                     ItemsSource="{Binding SalesReport.PaymentMethods}"
                                     Style="{StaticResource ReportDataGrid}">
+
                                     <DataGrid.Columns>
                                         <DataGridTextColumn
                                             Width="*"
@@ -932,7 +935,8 @@
                                             Header="Importe total" />
                                     </DataGrid.Columns>
                                 </DataGrid>
-                            </Border>
+                            </Grid>
+
 
                             <!--  PRODUCTOS MÁS VENDIDOS  -->
                             <TextBlock
@@ -940,18 +944,22 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos más vendidos" />
 
-                            <Border
-                                Margin="0,0,0,20"
-                                Padding="14"
-                                Background="{StaticResource BgPanelBrush}"
-                                BorderBrush="{StaticResource BorderSubtleBrush}"
-                                BorderThickness="1"
-                                CornerRadius="6">
+
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="98*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
 
                                 <DataGrid
+                                    Grid.Column="1"
                                     MaxHeight="300"
+                                    HorizontalAlignment="Stretch"
                                     ItemsSource="{Binding SalesReport.TopProducts}"
                                     Style="{StaticResource ReportDataGrid}">
+
                                     <DataGrid.Columns>
                                         <DataGridTextColumn
                                             Width="2*"
@@ -979,7 +987,8 @@
                                             Header="Ganancia bruta" />
                                     </DataGrid.Columns>
                                 </DataGrid>
-                            </Border>
+                            </Grid>
+
 
                             <!--  PRODUCTOS MÁS RENTABLES  -->
                             <TextBlock
@@ -987,17 +996,20 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Productos más rentables" />
 
-                            <Border
-                                Padding="14"
-                                Background="{StaticResource BgPanelBrush}"
-                                BorderBrush="{StaticResource BorderSubtleBrush}"
-                                BorderThickness="1"
-                                CornerRadius="6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="98*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
 
                                 <DataGrid
+                                    Grid.Column="1"
                                     MaxHeight="300"
+                                    HorizontalAlignment="Stretch"
                                     ItemsSource="{Binding SalesReport.MostProfitableProducts}"
                                     Style="{StaticResource ReportDataGrid}">
+
                                     <DataGrid.Columns>
                                         <DataGridTextColumn
                                             Width="2*"
@@ -1020,7 +1032,7 @@
                                             Header="Ganancia bruta" />
                                     </DataGrid.Columns>
                                 </DataGrid>
-                            </Border>
+                            </Grid>
 
                         </StackPanel>
                     </ScrollViewer>
@@ -1172,34 +1184,43 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Detalle de gastos" />
 
-                            <DataGrid
-                                MaxHeight="230"
-                                Margin="0,0,0,24"
-                                ItemsSource="{Binding ExpenseCategoryItems}"
-                                Style="{StaticResource ReportDataGrid}">
+                            <Grid Margin="0,0,0,24">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="98*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
 
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn
-                                        Width="*"
-                                        Binding="{Binding Category}"
-                                        Header="Categoría" />
+                                <DataGrid
+                                    Grid.Column="1"
+                                    MaxHeight="300"
+                                    HorizontalAlignment="Stretch"
+                                    ItemsSource="{Binding ExpenseCategoryItems}"
+                                    Style="{StaticResource ReportDataGrid}">
 
-                                    <DataGridTextColumn
-                                        Width="130"
-                                        Binding="{Binding MovementCount}"
-                                        Header="Movimientos" />
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="*"
+                                            Binding="{Binding Category}"
+                                            Header="Categoría" />
 
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
-                                        Header="Total" />
+                                        <DataGridTextColumn
+                                            Width="130"
+                                            Binding="{Binding MovementCount}"
+                                            Header="Movimientos" />
 
-                                    <DataGridTextColumn
-                                        Width="130"
-                                        Binding="{Binding Percentage, StringFormat={}{0:F1}%}"
-                                        Header="Participación" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                        <DataGridTextColumn
+                                            Width="160"
+                                            Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
+                                            Header="Total" />
+
+                                        <DataGridTextColumn
+                                            Width="130"
+                                            Binding="{Binding Percentage, StringFormat={}{0:F1}%}"
+                                            Header="Participación" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
 
                             <!--  PAGOS A PROVEEDORES  -->
                             <TextBlock
@@ -1207,163 +1228,332 @@
                                 Style="{StaticResource SectionTitle}"
                                 Text="Pagos a proveedores por método" />
 
-                            <DataGrid
-                                MaxHeight="180"
-                                ItemsSource="{Binding SupplierPaymentItems}"
-                                Style="{StaticResource ReportDataGrid}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="98*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
 
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn
-                                        Width="*"
-                                        Binding="{Binding Method}"
-                                        Header="Método de pago" />
+                                <DataGrid
+                                    Grid.Column="1"
+                                    MaxHeight="300"
+                                    HorizontalAlignment="Stretch"
+                                    ItemsSource="{Binding SupplierPaymentItems}"
+                                    Style="{StaticResource ReportDataGrid}">
 
-                                    <DataGridTextColumn
-                                        Width="140"
-                                        Binding="{Binding PaymentCount}"
-                                        Header="Cantidad de pagos" />
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="*"
+                                            Binding="{Binding Method}"
+                                            Header="Método de pago" />
 
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
-                                        Header="Total" />
+                                        <DataGridTextColumn
+                                            Width="140"
+                                            Binding="{Binding PaymentCount}"
+                                            Header="Cantidad de pagos" />
 
-                                    <DataGridTextColumn
-                                        Width="130"
-                                        Binding="{Binding Percentage, StringFormat={}{0:F1}%}"
-                                        Header="Participación" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                        <DataGridTextColumn
+                                            Width="160"
+                                            Binding="{Binding TotalAmount, StringFormat={}{0:C2}}"
+                                            Header="Total" />
+
+                                        <DataGridTextColumn
+                                            Width="130"
+                                            Binding="{Binding Percentage, StringFormat={}{0:F1}%}"
+                                            Header="Participación" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
 
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
 
+
                 <!--  INVENTARIO  -->
                 <TabItem Header="Inventario">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+
                         <StackPanel Margin="16">
+
+                            <!--  ENCABEZADO  -->
                             <TextBlock Style="{StaticResource SectionTitle}" Text="Estado actual del inventario" />
 
-                            <UniformGrid Margin="0,0,0,16" Columns="4">
+                            <TextBlock
+                                Margin="0,0,0,16"
+                                FontSize="12"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="Indicadores del inventario actual. No dependen del período seleccionado en los filtros superiores."
+                                TextWrapping="Wrap" />
+
+                            <!--  INDICADORES PRINCIPALES  -->
+                            <UniformGrid Margin="0,0,0,24" Columns="4">
+
                                 <Border Style="{StaticResource MetricCard}">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource MetricLabel}" Text="Productos activos" />
+
                                         <TextBlock Style="{StaticResource MetricValue}" Text="{Binding InventoryReport.ActiveProductCount}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Productos habilitados" />
                                     </StackPanel>
                                 </Border>
 
                                 <Border Style="{StaticResource MetricCard}">
                                     <StackPanel>
-                                        <TextBlock Style="{StaticResource MetricLabel}" Text="Productos con stock bajo" />
+                                        <TextBlock Style="{StaticResource MetricLabel}" Text="Stock bajo" />
+
                                         <TextBlock
                                             Foreground="#FBBF24"
                                             Style="{StaticResource MetricValue}"
                                             Text="{Binding InventoryReport.LowStockProductCount}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Productos que requieren reposición" />
                                     </StackPanel>
                                 </Border>
 
                                 <Border Style="{StaticResource MetricCard}">
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource MetricLabel}" Text="Unidades en stock" />
-                                        <TextBlock Style="{StaticResource MetricValue}" Text="{Binding InventoryReport.TotalStockQuantity, StringFormat={}{0:N3}}" />
+
+                                        <TextBlock Style="{StaticResource MetricValue}" Text="{Binding InventoryReport.TotalStockQuantity, StringFormat={}{0:N0}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Cantidad total disponible" />
                                     </StackPanel>
                                 </Border>
 
-                                <Border Style="{StaticResource MetricCard}">
+                                <Border
+                                    BorderBrush="#2563EB"
+                                    BorderThickness="1"
+                                    Style="{StaticResource MetricCard}">
+
                                     <StackPanel>
-                                        <TextBlock Style="{StaticResource MetricLabel}" Text="Valuación FIFO" />
+                                        <TextBlock Style="{StaticResource MetricLabel}" Text="Capital en mercadería" />
+
                                         <TextBlock
                                             Foreground="#93C5FD"
                                             Style="{StaticResource MetricValue}"
                                             Text="{Binding InventoryReport.TotalInventoryValue, StringFormat={}{0:C2}}" />
+
+                                        <TextBlock
+                                            Margin="0,5,0,0"
+                                            FontSize="11"
+                                            Foreground="{StaticResource TextMutedBrush}"
+                                            Text="Valuación según costos FIFO" />
                                     </StackPanel>
                                 </Border>
+
                             </UniformGrid>
 
-                            <TextBlock Style="{StaticResource SectionTitle}" Text="Productos con bajo stock" />
+                            <!--  PRODUCTOS CON BAJO STOCK  -->
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="Productos que requieren reposición" />
 
-                            <DataGrid
-                                MaxHeight="250"
-                                ItemsSource="{Binding InventoryReport.LowStockProducts}"
-                                Style="{StaticResource ReportDataGrid}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn
-                                        Width="2*"
-                                        Binding="{Binding ProductName}"
-                                        Header="Producto" />
-                                    <DataGridTextColumn
-                                        Width="*"
-                                        Binding="{Binding CategoryName}"
-                                        Header="Categoría" />
-                                    <DataGridTextColumn
-                                        Width="130"
-                                        Binding="{Binding Stock, StringFormat={}{0:N3}}"
-                                        Header="Stock actual" />
-                                    <DataGridTextColumn
-                                        Width="130"
-                                        Binding="{Binding MinimumStock, StringFormat={}{0:N3}}"
-                                        Header="Stock mínimo" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="98*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
 
-                            <TextBlock
-                                Margin="0,24,0,10"
-                                Style="{StaticResource SectionTitle}"
-                                Text="Valuación del inventario por producto" />
+                                <DataGrid
+                                    Grid.Column="1"
+                                    MaxHeight="300"
+                                    HorizontalAlignment="Stretch"
+                                    ItemsSource="{Binding LowStockItems}"
+                                    Style="{StaticResource ReportDataGrid}">
 
-                            <DataGrid
-                                MaxHeight="300"
-                                ItemsSource="{Binding InventoryReport.InventoryValuation}"
-                                Style="{StaticResource ReportDataGrid}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn
-                                        Width="2*"
-                                        Binding="{Binding ProductName}"
-                                        Header="Producto" />
-                                    <DataGridTextColumn
-                                        Width="140"
-                                        Binding="{Binding StockQuantity, StringFormat={}{0:N3}}"
-                                        Header="Cantidad" />
-                                    <DataGridTextColumn
-                                        Width="180"
-                                        Binding="{Binding InventoryValue, StringFormat={}{0:C2}}"
-                                        Header="Valor FIFO" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="2*"
+                                            Binding="{Binding ProductName}"
+                                            Header="Producto" />
+
+                                        <DataGridTextColumn
+                                            Width="*"
+                                            Binding="{Binding CategoryName}"
+                                            Header="Categoría" />
+
+                                        <DataGridTextColumn
+                                            Width="120"
+                                            Binding="{Binding Stock, StringFormat={}{0:N3}}"
+                                            Header="Stock actual" />
+
+                                        <DataGridTextColumn
+                                            Width="120"
+                                            Binding="{Binding MinimumStock, StringFormat={}{0:N3}}"
+                                            Header="Stock mínimo" />
+
+                                        <DataGridTextColumn
+                                            Width="130"
+                                            Binding="{Binding MissingQuantity, StringFormat={}{0:N3}}"
+                                            Header="Cantidad faltante" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
 
                             <TextBlock
-                                Margin="0,24,0,10"
-                                Style="{StaticResource SectionTitle}"
-                                Text="Productos con mejores márgenes actuales" />
+                                Margin="0,8,0,0"
+                                FontSize="12"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="La cantidad faltante indica cuánto habría que reponer para alcanzar el stock mínimo configurado."
+                                TextWrapping="Wrap" />
 
-                            <DataGrid
-                                MaxHeight="280"
-                                ItemsSource="{Binding InventoryReport.BestMarginProducts}"
-                                Style="{StaticResource ReportDataGrid}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn
-                                        Width="2*"
-                                        Binding="{Binding ProductName}"
-                                        Header="Producto" />
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding CostPrice, StringFormat={}{0:C2}}"
-                                        Header="Costo de referencia" />
-                                    <DataGridTextColumn
-                                        Width="160"
-                                        Binding="{Binding SalePrice, StringFormat={}{0:C2}}"
-                                        Header="Precio de venta" />
-                                    <DataGridTextColumn
-                                        Width="130"
-                                        Binding="{Binding GrossMargin, StringFormat={}{0:C2}}"
-                                        Header="Margen" />
-                                    <DataGridTextColumn
-                                        Width="120"
-                                        Binding="{Binding GrossMarginPercentage, StringFormat={}{0:N2}%}"
-                                        Header="Margen %" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <Border
+                                Margin="0,8,0,0"
+                                Background="{StaticResource BgCardBrush}"
+                                CornerRadius="6"
+                                Visibility="{Binding HasLowStockItems, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                <TextBlock
+                                    Foreground="#FBBF24"
+                                    Text="Hay productos que necesitan reposición. Revisá las cantidades faltantes para priorizar las compras."
+                                    TextWrapping="Wrap" />
+                            </Border>
+
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                Padding="16"
+                                Background="{StaticResource BgCardBrush}"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="No hay productos con stock bajo."
+                                Visibility="{Binding HasNoLowStockItems, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                            <!--  VALUACIÓN FIFO  -->
+                            <TextBlock
+                                Margin="0,24,0,4"
+                                Style="{StaticResource SectionTitle}"
+                                Text="Capital invertido en inventario" />
+
+                            <TextBlock
+                                Margin="0,0,0,10"
+                                FontSize="12"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="Detalle del valor de la mercadería disponible, calculado a partir de sus capas de costo FIFO."
+                                TextWrapping="Wrap" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="98*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+
+                                <DataGrid
+                                    Grid.Column="1"
+                                    MaxHeight="300"
+                                    HorizontalAlignment="Stretch"
+                                    ItemsSource="{Binding InventoryValuationItems}"
+                                    Style="{StaticResource ReportDataGrid}">
+
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="2*"
+                                            Binding="{Binding ProductName}"
+                                            Header="Producto" />
+
+                                        <DataGridTextColumn
+                                            Width="130"
+                                            Binding="{Binding StockQuantity, StringFormat={}{0:N3}}"
+                                            Header="Cantidad" />
+
+                                        <DataGridTextColumn
+                                            Width="170"
+                                            Binding="{Binding InventoryValue, StringFormat={}{0:C2}}"
+                                            Header="Valor FIFO" />
+
+                                        <DataGridTextColumn
+                                            Width="140"
+                                            Binding="{Binding ParticipationPercentage, StringFormat={}{0:N2}%}"
+                                            Header="Participación" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                Padding="16"
+                                Background="{StaticResource BgCardBrush}"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="No hay mercadería disponible para valuar."
+                                Visibility="{Binding HasNoInventoryValuationItems, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
+                            <!--  RENTABILIDAD POTENCIAL  -->
+                            <TextBlock
+                                Margin="0,24,0,4"
+                                Style="{StaticResource SectionTitle}"
+                                Text="Rentabilidad potencial por producto" />
+
+                            <TextBlock
+                                Margin="0,0,0,10"
+                                FontSize="12"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="Estimación basada en el costo de referencia actual y el precio de venta configurado. No representa la rentabilidad real de las unidades existentes, cuyo costo se determina mediante FIFO."
+                                TextWrapping="Wrap" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1" />
+                                    <ColumnDefinition Width="98*" />
+                                    <ColumnDefinition Width="2*" />
+                                </Grid.ColumnDefinitions>
+
+                                <DataGrid
+                                    Grid.Column="1"
+                                    MaxHeight="300"
+                                    HorizontalAlignment="Stretch"
+                                    ItemsSource="{Binding PotentialMarginItems}"
+                                    Style="{StaticResource ReportDataGrid}">
+
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="2*"
+                                            Binding="{Binding ProductName}"
+                                            Header="Producto" />
+
+                                        <DataGridTextColumn
+                                            Width="160"
+                                            Binding="{Binding CostPrice, StringFormat={}{0:C2}}"
+                                            Header="Costo de referencia" />
+
+                                        <DataGridTextColumn
+                                            Width="160"
+                                            Binding="{Binding SalePrice, StringFormat={}{0:C2}}"
+                                            Header="Precio de venta" />
+
+                                        <DataGridTextColumn
+                                            Width="140"
+                                            Binding="{Binding GrossMargin, StringFormat={}{0:C2}}"
+                                            Header="Ganancia estimada/unidad" />
+
+                                        <DataGridTextColumn
+                                            Width="120"
+                                            Binding="{Binding GrossMarginPercentage, StringFormat={}{0:N2}%}"
+                                            Header="Margen %" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </Grid>
+
+                            <TextBlock
+                                Margin="0,8,0,0"
+                                Padding="16"
+                                Background="{StaticResource BgCardBrush}"
+                                Foreground="{StaticResource TextMutedBrush}"
+                                Text="No hay productos disponibles para calcular la rentabilidad potencial."
+                                Visibility="{Binding HasNoPotentialMarginItems, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

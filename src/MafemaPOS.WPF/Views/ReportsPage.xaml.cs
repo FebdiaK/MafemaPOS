@@ -37,42 +37,90 @@ public partial class ReportsPage : Page
     {
         _onBackToSales?.Invoke();
     }
+
     private void ReportDataGrid_PreviewMouseWheel(
-    object sender,
-    MouseWheelEventArgs e)
+        object sender,
+        MouseWheelEventArgs e)
     {
         if (sender is not DataGrid dataGrid)
             return;
 
-        var scrollViewer = FindParentScrollViewer(dataGrid);
+        var gridScrollViewer = FindVisualChild<ScrollViewer>(dataGrid);
 
-        if (scrollViewer is null)
+        if (gridScrollViewer is null)
             return;
 
-        e.Handled = true;
+        // Primero intentamos desplazar la tabla.
+        bool canScrollGrid = e.Delta > 0
+            ? gridScrollViewer.VerticalOffset > 0
+            : gridScrollViewer.VerticalOffset < gridScrollViewer.ScrollableHeight;
 
-        scrollViewer.ScrollToVerticalOffset(
-            scrollViewer.VerticalOffset - e.Delta);
+        if (canScrollGrid)
+        {
+            gridScrollViewer.ScrollToVerticalOffset(
+                gridScrollViewer.VerticalOffset - e.Delta);
+
+            e.Handled = true;
+            return;
+        }
+
+        // Si la tabla llegó a su límite, desplazamos la página.
+        var parentScrollViewer = FindParentScrollViewer(dataGrid);
+
+        if (parentScrollViewer is not null)
+        {
+            parentScrollViewer.ScrollToVerticalOffset(
+                parentScrollViewer.VerticalOffset - e.Delta);
+        }
+
+        e.Handled = true;
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject parent)
+        where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+
+            if (child is T result)
+                return result;
+
+            var descendant = FindVisualChild<T>(child);
+
+            if (descendant is not null)
+                return descendant;
+        }
+
+        return null;
     }
 
     private static ScrollViewer? FindParentScrollViewer(
         DependencyObject element)
     {
-        var current = VisualTreeHelper.GetParent(element);
+        DependencyObject? current = element;
 
         while (current is not null)
         {
+            current = GetParent(current);
+
             if (current is ScrollViewer scrollViewer)
                 return scrollViewer;
-
-            var parent = VisualTreeHelper.GetParent(current);
-
-            if (parent is null && current is FrameworkElement frameworkElement)
-                parent = frameworkElement.Parent;
-
-            current = parent;
         }
 
         return null;
+    }
+
+    private static DependencyObject? GetParent(DependencyObject element)
+    {
+        if (element is Visual || element is System.Windows.Media.Media3D.Visual3D)
+        {
+            var parent = VisualTreeHelper.GetParent(element);
+
+            if (parent is not null)
+                return parent;
+        }
+
+        return LogicalTreeHelper.GetParent(element);
     }
 }
