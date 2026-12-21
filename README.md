@@ -116,7 +116,7 @@ Abrí `MafemaPOS.sln` en Visual Studio y compilá la solución.
 
 ## Autor
 
-Desarrollado por **Federico Díaz**.
+Desarrollado por **Federico Diaz**.
 
 ---
 
