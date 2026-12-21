@@ -6,7 +6,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+	  <ApplicationIcon>Assets\mafemapos-icon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="Assets\mafemapos-icon.ico" />
+    <None Remove="Assets\mafemapos-icon.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
@@ -21,6 +27,11 @@
   <ItemGroup>
     <ProjectReference Include="..\MafemaPOS.Application\MafemaPOS.Application.csproj" />
     <ProjectReference Include="..\MafemaPOS.Infrastructure\MafemaPOS.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\mafemapos-icon.ico" />
+    <Resource Include="Assets\mafemapos-icon.png" />
   </ItemGroup>
 
 </Project>

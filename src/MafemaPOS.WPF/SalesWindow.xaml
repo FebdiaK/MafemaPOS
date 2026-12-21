@@ -9,6 +9,7 @@
     MinHeight="700"
     Background="#1E2022"
     Foreground="#F3F4F6"
+    Icon="/Assets/mafemapos-icon.ico"
     WindowStartupLocation="CenterOwner">
 
     <Window.Resources>
