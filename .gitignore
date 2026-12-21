@@ -5,6 +5,8 @@
 *.userosscache
 *.sln.docstates
 
+artifacts/
+
 # Compilación
 [Bb]in/
 [Oo]bj/
