@@ -1,4 +1,5 @@
-﻿using MafemaPOS.Application.CashMovements;
+﻿
+using MafemaPOS.Application.CashMovements;
 using MafemaPOS.Application.CashRegister;
 using MafemaPOS.Application.Categories;
 using MafemaPOS.Application.Interfaces;
@@ -18,6 +19,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace MafemaPOS.WPF;
 
@@ -29,81 +31,136 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        _host = Host.CreateDefaultBuilder()
-            .ConfigureServices((context, services) =>
+        // Mostrar pantalla de carga inmediatamente.
+        var splash = new SplashWindow();
+
+        MainWindow = splash;
+        splash.Show();
+        // Permitir que WPF dibuje el splash y comience sus animaciones.
+        await splash.Dispatcher.InvokeAsync(
+            () => { },
+            DispatcherPriority.ApplicationIdle);
+
+        await Task.Delay(300);
+
+        try
+        {
+            splash.SetStatus("Preparando MafemaPOS...");
+
+            // Construcción del Host y configuración de dependencias.
+            _host = Host.CreateDefaultBuilder()
+                .ConfigureServices((context, services) =>
+                {
+                    string connectionString =
+                        $"Data Source={DatabasePaths.GetDatabaseFilePath()}";
+
+                    // Persistencia
+                    services.AddDbContextFactory<AppDbContext>(
+                        options =>
+                        {
+                            options.UseSqlite(connectionString);
+                        });
+
+                    // Repositorios
+                    services.AddTransient<IProductRepository, ProductRepository>();
+                    services.AddTransient<ICategoryRepository, CategoryRepository>();
+                    services.AddTransient<ISaleRepository, SaleRepository>();
+                    services.AddTransient<ISupplierRepository, SupplierRepository>();
+                    services.AddTransient<IPurchaseRepository, PurchaseRepository>();
+                    services.AddTransient<ICashMovementRepository, CashMovementRepository>();
+                    services.AddTransient<IPurchasePaymentRepository, PurchasePaymentRepository>();
+                    services.AddTransient<ICashRegisterRepository, CashRegisterRepository>();
+                    services.AddTransient<IReportRepository, ReportRepository>();
+
+                    // Servicios de aplicación
+                    services.AddTransient<IProductService, ProductService>();
+                    services.AddTransient<ICategoryService, CategoryService>();
+                    services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
+                    services.AddTransient<ISaleService, SaleService>();
+                    services.AddTransient<ISupplierService, SupplierService>();
+                    services.AddTransient<IPurchaseService, PurchaseService>();
+                    services.AddTransient<ICashMovementService, CashMovementService>();
+                    services.AddTransient<IPurchasePaymentService, PurchasePaymentService>();
+                    services.AddTransient<ICashRegisterService, CashRegisterService>();
+                    services.AddTransient<IReportService, ReportService>();
+
+                    // Presentación
+                    services.AddTransient<SalesViewModel>();
+                    services.AddTransient<SalesWindow>();
+
+                    services.AddTransient<ProductsViewModel>();
+                    services.AddTransient<ProductManagerPage>();
+
+                    services.AddTransient<CategoriesViewModel>();
+
+                    services.AddTransient<SalesHistoryViewModel>();
+                    services.AddTransient<SalesHistoryPage>();
+
+                    services.AddTransient<SuppliersViewModel>();
+                    services.AddTransient<SuppliersPage>();
+
+                    services.AddTransient<PurchasesViewModel>();
+                    services.AddTransient<PurchasesPage>();
+
+                    services.AddTransient<CashMovementsViewModel>();
+                    services.AddTransient<CashMovementsPage>();
+
+                    services.AddTransient<CashRegisterViewModel>();
+                    services.AddTransient<CashRegisterPage>();
+
+                    services.AddTransient<PurchasePaymentsPage>();
+                    services.AddTransient<PurchasePaymentsViewModel>();
+
+                    services.AddTransient<ReportsViewModel>();
+                    services.AddTransient<ReportsPage>();
+                })
+                .Build();
+
+            splash.SetStatus("Iniciando servicios...");
+            await _host.StartAsync();
+
+            // Inicializar y actualizar la base de datos.
+
+            splash.SetStatus("Aplicando actualizaciones de la base de datos...");
+
+            await Task.Run(async () =>
             {
-                string connectionString =
-                    $"Data Source={DatabasePaths.GetDatabaseFilePath()}";
+                await using var scope = _host.Services.CreateAsyncScope();
 
-                // Persistencia
-                services.AddDbContextFactory<AppDbContext>(
-                    options =>
-                    {
-                        options.UseSqlite(connectionString);
-                    });
+                var dbContextFactory = scope.ServiceProvider
+                    .GetRequiredService<IDbContextFactory<AppDbContext>>();
 
-                // Repositorios
-                services.AddTransient<IProductRepository, ProductRepository>();
-                services.AddTransient<ICategoryRepository, CategoryRepository>();
-                services.AddTransient<ISaleRepository, SaleRepository>();
-                services.AddTransient<ISupplierRepository, SupplierRepository>();
-                services.AddTransient<IPurchaseRepository, PurchaseRepository>();
-                services.AddTransient<ICashMovementRepository, CashMovementRepository>();
-                services.AddTransient<IPurchasePaymentRepository, PurchasePaymentRepository>();
-                services.AddTransient<ICashRegisterRepository, CashRegisterRepository>();
-                services.AddTransient<IReportRepository, ReportRepository>();
+                await using var dbContext =
+                    await dbContextFactory.CreateDbContextAsync();
 
-                // Servicios de aplicación
-                services.AddTransient<IProductService, ProductService>();
-                services.AddTransient<ICategoryService, CategoryService>();
-                services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
-                services.AddTransient<ISaleService, SaleService>();
-                services.AddTransient<ISupplierService, SupplierService>();
-                services.AddTransient<IPurchaseService, PurchaseService>();
-                services.AddTransient<ICashMovementService, CashMovementService>();
-                services.AddTransient<IPurchasePaymentService, PurchasePaymentService>();
-                services.AddTransient<ICashRegisterService, CashRegisterService>();
-                services.AddTransient<IReportService, ReportService>();
+                await dbContext.Database.MigrateAsync();
+            });
 
-                // Presentación
-                services.AddTransient<SalesViewModel>();
-                services.AddTransient<SalesWindow>();
+            // Preparar la ventana principal.
+            splash.SetStatus("Iniciando pantalla de ventas...");
 
-                services.AddTransient<ProductsViewModel>();
-                services.AddTransient<ProductManagerPage>();
+            SalesWindow salesWindow =
+                _host.Services.GetRequiredService<SalesWindow>();
 
-                services.AddTransient<CategoriesViewModel>();
+            // Mostrar la ventana principal antes de cerrar la pantalla de carga.
+            MainWindow = salesWindow;
+            salesWindow.Show();
 
-                services.AddTransient<SalesHistoryViewModel>();
-                services.AddTransient<SalesHistoryPage>();
+            splash.Close();
+        }
+        catch (Exception ex)
+        {
+            splash.Close();
 
-                services.AddTransient<SuppliersViewModel>();
-                services.AddTransient<SuppliersPage>();
+            MessageBox.Show(
+                $"No se pudo iniciar MafemaPOS.\n\n" +
+                $"Detalle del error:\n{ex}",
+                "Error de inicialización",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
 
-                services.AddTransient<PurchasesViewModel>();
-                services.AddTransient<PurchasesPage>();
-
-                services.AddTransient<CashMovementsViewModel>();
-                services.AddTransient<CashMovementsPage>();
-
-                services.AddTransient<CashRegisterViewModel>();
-                services.AddTransient<CashRegisterPage>();
-
-                services.AddTransient<PurchasePaymentsPage>();
-                services.AddTransient<PurchasePaymentsViewModel>();
-
-                services.AddTransient<ReportsViewModel>();
-                services.AddTransient<ReportsPage>();
-
-            })
-            .Build();
-
-        await _host.StartAsync();
-
-        // Ventana inicial: Ventas
-        SalesWindow salesWindow = _host.Services.GetRequiredService<SalesWindow>();
-        MainWindow = salesWindow;
-        salesWindow.Show();
+            Shutdown();
+        }
     }
 
     protected override async void OnExit(ExitEventArgs e)

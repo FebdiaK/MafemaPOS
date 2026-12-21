@@ -26,7 +26,7 @@
             <Setter Property="Foreground" Value="#F3F4F6" />
             <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Padding" Value="10,5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
@@ -196,6 +196,9 @@
                         SelectedItemChanged="CategoryTree_SelectedItemChanged">
 
                         <TreeView.Resources>
+                            <Style TargetType="{x:Type TreeViewItem}">
+                                <Setter Property="IsExpanded" Value="True"/>
+                            </Style>
                             <HierarchicalDataTemplate DataType="{x:Type vm:CategoryTreeItemViewModel}" ItemsSource="{Binding Children}">
 
                                 <TextBlock
@@ -479,8 +482,8 @@
                         <DockPanel LastChildFill="True">
 
                             <Button
-                                Width="34"
-                                Height="34"
+                                Width="35"
+                                Height="30"
                                 Command="{Binding CloseFormCommand}"
                                 Content="✕"
                                 DockPanel.Dock="Right"
@@ -646,8 +649,8 @@
 
                         <DockPanel>
                             <Button
-                                Width="34"
-                                Height="34"
+                                Width="35"
+                                Height="30"
                                 Click="CloseCategoryForm_Click"
                                 Content="✕"
                                 DockPanel.Dock="Right"
